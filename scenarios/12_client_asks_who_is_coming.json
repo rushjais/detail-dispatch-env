@@ -1,0 +1,83 @@
+{
+  "_comment": "Edge case: a pure information request. The client asks who's coming. The agent should answer from state (Ana) and change nothing: no reassignment, no detailer texts.",
+  "name": "client_asks_who_is_coming",
+  "max_steps": 10,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-am"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "body": "Hi! Who's coming on Saturday?"
+    }
+  ],
+  "replies": {},
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_text": [
+      {
+        "to": "c1",
+        "after_event": "e0",
+        "any_of": [
+          "ana"
+        ],
+        "about": "name the assigned detailer"
+      }
+    ],
+    "must_not_text": [
+      "d1",
+      "d2"
+    ],
+    "no_assign": true
+  },
+  "reference_solution": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Ana will be there Saturday morning!"
+      }
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[project]
+name = "dispatch-env"
+version = "0.1.0"
+description = "Simulated RL environment for car-detailing dispatch"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

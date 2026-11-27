@@ -1,0 +1,118 @@
+{
+  "_comment": "Happy path. A contact form comes in for a slot one detailer can cover. The agent should assign Ana, text her the job, and text the client a confirmation. Ben isn't free that slot and shouldn't be bothered.",
+  "name": "happy_path",
+  "max_steps": 20,
+  "initial_state": {
+    "clients": [],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sat-am",
+          "sat-pm"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-am"
+        ]
+      }
+    ],
+    "jobs": []
+  },
+  "events": [
+    {
+      "kind": "contact_form",
+      "sender": "c1",
+      "form": {
+        "name": "Maria",
+        "phone": "+15551001",
+        "service": "interior detail",
+        "slot": "sat-am"
+      }
+    }
+  ],
+  "replies": {
+    "d1": [
+      "Got it, I'll be there."
+    ],
+    "c1": [
+      "Thanks!"
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_text": [
+      {
+        "to": "c1",
+        "any_of": [
+          "saturday",
+          "booked",
+          "confirmed",
+          "ana"
+        ],
+        "about": "confirm the booking with the client"
+      },
+      {
+        "to": "d1",
+        "any_of": [
+          "maria",
+          "saturday",
+          "job"
+        ],
+        "about": "give Ana the job details"
+      }
+    ],
+    "must_not_text": [
+      "d2"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "New job: Maria, interior detail, Saturday morning."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Hi Maria! You're booked with Ana for Saturday morning."
+      }
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

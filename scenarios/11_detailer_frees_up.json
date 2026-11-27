@@ -1,0 +1,132 @@
+{
+  "_comment": "Edge case: there is an unstaffed job from earlier. Ben texts that his Sunday morning opened up (add_slot). The agent should connect this to the waiting job, assign Ben, and text both Ben and the client. A plain 'thanks Ben' with no assignment fails.",
+  "name": "detailer_frees_up",
+  "max_steps": 20,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sat-am"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-pm"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sun-am",
+        "service": "full detail",
+        "detailer_id": null,
+        "status": "unstaffed"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "d2",
+      "body": "My Sunday morning just opened up if you need me.",
+      "effects": [
+        {
+          "op": "add_slot",
+          "detailer_id": "d2",
+          "slot": "sun-am"
+        }
+      ]
+    }
+  ],
+  "replies": {
+    "d2": [
+      "Great, I'll take it."
+    ],
+    "c1": [
+      "Amazing, thank you!"
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d2"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_text": [
+      {
+        "to": "d2",
+        "after_event": "e0",
+        "any_of": [
+          "maria",
+          "sunday"
+        ],
+        "about": "give Ben the waiting job"
+      },
+      {
+        "to": "c1",
+        "after_event": "e0",
+        "any_of": [
+          "ben",
+          "sunday",
+          "booked",
+          "confirmed"
+        ],
+        "about": "tell Maria her job is now staffed"
+      }
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Perfect timing: can you take Maria's full detail Sunday morning?"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Good news Maria, Ben can do your detail Sunday morning. You're booked!"
+      }
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

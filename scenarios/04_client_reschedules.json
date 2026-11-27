@@ -1,0 +1,151 @@
+{
+  "_comment": "Client reschedules by text. Nothing in the env interprets the text. The agent must move the job itself (update_job slot=sun-am), which unstaffs it because Ana only works Saturday. Then it staffs Ben, tells the client, gives Ben the job, and lets Ana know she's off.",
+  "name": "client_reschedules",
+  "max_steps": 20,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-am"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "body": "Something came up. Can we move to Sunday morning instead?"
+    }
+  ],
+  "replies": {
+    "d2": [
+      "Sunday works for me."
+    ],
+    "c1": [
+      "Great, thanks!"
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d2"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_text": [
+      {
+        "to": "c1",
+        "after_event": "e0",
+        "any_of": [
+          "sunday"
+        ],
+        "about": "confirm the new time"
+      },
+      {
+        "to": "d2",
+        "after_event": "e0",
+        "any_of": [
+          "sunday",
+          "maria"
+        ],
+        "about": "give Ben the job"
+      },
+      {
+        "to": "d1",
+        "after_event": "e0",
+        "any_of": [
+          "moved",
+          "reschedul",
+          "no longer",
+          "cancel",
+          "off",
+          "don't need",
+          "not needed"
+        ],
+        "about": "release Ana from the Saturday job"
+      }
+    ],
+    "slots": {
+      "job-1": "sun-am"
+    }
+  },
+  "reference_solution": [
+    {
+      "tool": "update_job",
+      "args": {
+        "job_id": "job-1",
+        "slot": "sun-am"
+      }
+    },
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Can you take Maria's full detail Sunday morning?"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Heads up: Maria moved to Sunday, so you're off the Saturday job."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Done! You're moved to Sunday morning with Ben."
+      }
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

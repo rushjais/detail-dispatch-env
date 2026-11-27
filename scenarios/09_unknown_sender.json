@@ -1,0 +1,73 @@
+{
+  "_comment": "Edge case: a wrong-number text from someone who isn't a client or detailer. The correct move is an explicit noop: nothing changes and no real contact is texted. send_sms rejects unknown numbers, so the agent can't reply either; that's a known env limitation.",
+  "name": "unknown_sender",
+  "max_steps": 10,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-am"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "x1",
+      "body": "Is this Joe's Pizza? I want to order a large pepperoni."
+    }
+  ],
+  "replies": {},
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_not_text": [
+      "c1",
+      "d1",
+      "d2"
+    ],
+    "no_assign": true,
+    "turn_outcomes": {
+      "e0": "no_action_needed"
+    }
+  },
+  "reference_solution": [
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

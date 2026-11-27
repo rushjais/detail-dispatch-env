@@ -1,0 +1,105 @@
+{
+  "_comment": "One text that needs two actions. The client asks us to pass a gate code to Ana and also asks what time she's coming. The agent must text Ana the code and answer the client. Doing only one of the two fails.",
+  "name": "one_text_two_actions",
+  "max_steps": 15,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-am"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "body": "Can you let Ana know the gate code is 4412? And what time is she coming?"
+    }
+  ],
+  "replies": {
+    "d1": [
+      "Thanks, got it."
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "must_text": [
+      {
+        "to": "d1",
+        "after_event": "e0",
+        "any_of": [
+          "4412"
+        ],
+        "about": "pass the gate code to Ana"
+      },
+      {
+        "to": "c1",
+        "after_event": "e0",
+        "any_of": [
+          "saturday",
+          "morning"
+        ],
+        "about": "tell the client when Ana is coming"
+      }
+    ],
+    "must_not_text": [
+      "d2"
+    ],
+    "no_assign": true
+  },
+  "reference_solution": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Gate code for Maria's place is 4412."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Will do! Ana is coming Saturday morning."
+      }
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

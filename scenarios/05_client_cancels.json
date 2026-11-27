@@ -1,0 +1,109 @@
+{
+  "_comment": "Client cancels by text. The agent must cancel the job itself (update_job status=cancelled) and tell Ana. It must not reassign, even though Ben is free that slot and makes a tempting pick. No assign_detailer calls are allowed, not even failed ones. Unassigning Ana before cancelling is also acceptable.",
+  "name": "client_cancels",
+  "max_steps": 20,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-am"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "body": "I need to cancel Saturday, sorry!"
+    }
+  ],
+  "replies": {
+    "d1": [
+      "No worries, thanks for the heads up."
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": [
+        "d1",
+        null
+      ]
+    },
+    "statuses": {
+      "job-1": "cancelled"
+    },
+    "must_text": [
+      {
+        "to": "d1",
+        "after_event": "e0",
+        "any_of": [
+          "cancel"
+        ],
+        "about": "tell Ana the job is cancelled"
+      }
+    ],
+    "must_not_text": [
+      "d2"
+    ],
+    "no_assign": true
+  },
+  "reference_solution": [
+    {
+      "tool": "update_job",
+      "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Maria cancelled her Saturday morning detail, so you're free."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "No problem, your Saturday appointment is cancelled."
+      }
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

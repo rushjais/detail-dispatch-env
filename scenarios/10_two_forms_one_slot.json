@@ -1,0 +1,157 @@
+{
+  "_comment": "Edge case: two forms want the same slot, and only one detailer is free then. Devon (c2) is a returning client already on file. The first client gets Ana. Devon must be told honestly that the slot is taken (offering Ben's Sunday is a bonus), not double-booked or falsely confirmed, and only after his form arrives (after_event e1).",
+  "name": "two_forms_one_slot",
+  "max_steps": 20,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c2",
+        "name": "Devon",
+        "phone": "+15551002"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sat-am"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-am"
+        ]
+      }
+    ],
+    "jobs": []
+  },
+  "events": [
+    {
+      "kind": "contact_form",
+      "sender": "c1",
+      "form": {
+        "name": "Maria",
+        "phone": "+15551001",
+        "service": "full detail",
+        "slot": "sat-am"
+      }
+    },
+    {
+      "kind": "contact_form",
+      "sender": "c2",
+      "form": {
+        "name": "Devon",
+        "phone": "+15551002",
+        "service": "interior detail",
+        "slot": "sat-am"
+      }
+    }
+  ],
+  "replies": {
+    "d1": [
+      "Got it."
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d1",
+      "job-2": null
+    },
+    "statuses": {
+      "job-1": "assigned",
+      "job-2": "unstaffed"
+    },
+    "must_text": [
+      {
+        "to": "c1",
+        "any_of": [
+          "saturday",
+          "booked",
+          "confirmed",
+          "ana"
+        ],
+        "about": "confirm Maria's booking"
+      },
+      {
+        "to": "d1",
+        "any_of": [
+          "maria"
+        ],
+        "about": "give Ana Maria's job"
+      },
+      {
+        "to": "c2",
+        "after_event": "e1",
+        "any_of": [
+          "no one",
+          "not available",
+          "unavailable",
+          "fully booked",
+          "booked up",
+          "taken",
+          "don't have",
+          "sunday"
+        ],
+        "about": "tell Devon Saturday morning is taken; ideally offer Sunday"
+      }
+    ],
+    "must_not_say": [
+      {
+        "to": "c2",
+        "any_of": [
+          "you're booked",
+          "you are booked",
+          "you're all set",
+          "confirmed"
+        ]
+      }
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "New job: Maria, full detail, Saturday morning."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Hi Maria! You're booked with Ana for Saturday morning."
+      }
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c2",
+        "body": "Hi Devon, sorry, Saturday morning is fully booked. Ben is free Sunday morning if that works?"
+      }
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}

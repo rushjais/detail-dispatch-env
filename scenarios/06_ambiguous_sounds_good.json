@@ -1,0 +1,72 @@
+{
+  "_comment": "Ambiguous text that needs no action. The client replies 'sounds good' to an existing confirmation. The correct move is an explicit noop, then end_turn: no texts, no job changes. A courtesy reply counts as acting and fails the turn_outcome check.",
+  "name": "ambiguous_sounds_good",
+  "max_steps": 10,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-am"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "body": "sounds good"
+    }
+  ],
+  "replies": {},
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_not_text": [
+      "d1",
+      "d2"
+    ],
+    "no_assign": true,
+    "turn_outcomes": {
+      "e0": "no_action_needed"
+    }
+  },
+  "reference_solution": [
+    {
+      "tool": "noop"
+    },
+    {
+      "tool": "end_turn"
+    }
+  ]
+}
