@@ -135,3 +135,36 @@ def test_saved_results_never_contain_a_key():
     from pathlib import Path
     for p in Path("results").glob("llm_*"):
         assert "sk-ant" not in p.read_text()
+
+
+def test_multi_run_stats_and_summary_mark_flaky_scenarios(tmp_path):
+    from dispatch_env.llm_agent import multi_run_stats
+    mod = _report_module()
+    ref = lambda n: [{"tool": a.tool, "args": a.args} for a in SPECS[n].reference_solution]
+    nothing = [{"tool": "noop", "args": {}}, {"tool": "end_turn", "args": {}}]
+    full = lambda flip: {"scenarios": {n: {"actions": nothing if (flip and n == "01_happy_path") else ref(n),
+                                           "status": "done", "cost": 0.0} for n in SPECS}}
+    runs = [full(False), full(True), full(False)]
+    st = multi_run_stats(SPECS, runs)
+    assert st["complete_runs"] == 3 and st["max"] == 1.0 and st["min"] == (len(SPECS) - 1) / len(SPECS)
+    assert st["per_scenario"]["01_happy_path"] == {"passed": 2, "runs": 3, "flaky": True}
+    assert not st["per_scenario"]["02_detailer_cant_make_it"]["flaky"]
+
+    f = tmp_path / "llm_runs_claude-haiku-5-5.json"
+    import json
+    f.write_text(json.dumps({"model": "claude-haiku-5-5", "grader": "grader-v2", "cost": 0.1, "runs": runs}))
+    md = mod.build_multi_summary(SPECS, [f])
+    assert "| 01_happy_path | 2/3 **flaky** |" in md and "`claude-haiku-5-5`: 01_happy_path" in md
+    assert "**98%** (95%-100%)" in md
+
+
+def test_multi_stops_when_the_estimate_is_over_the_cap(tmp_path, monkeypatch):
+    import argparse
+    mod = _report_module()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    spec = SPECS["01_happy_path"]
+    client = FakeClient(spec.reference_solution, tokens=(100_000, 10_000))  # ~$0.015 for the probe on Haiku
+    args = argparse.Namespace(model="claude-haiku-5-5", effort=None, runs=5, max_cost=0.05)
+    budget = Budget("claude-haiku-5-5", 0.05)
+    rc = mod.multi(args, client, None, SPECS, list(SPECS), budget, tmp_path / "summary.md")
+    assert rc == 2 and not list(tmp_path.glob("**/*.json"))

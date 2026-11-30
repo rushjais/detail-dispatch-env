@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .env import DispatchEnv
-from .grading import _mentions, _sent
+from .grading import SuiteResult, _mentions, _sent, strict_grade
 from .loader import ScenarioSpec
 from .models import Action, Observation
 
@@ -254,6 +254,33 @@ def replay(spec: ScenarioSpec, actions: list[dict[str, Any]]) -> DispatchEnv:
             break
         env.step(Action(a["tool"], a["args"]))
     return env
+
+
+def grade_saved_run(specs: dict[str, ScenarioSpec], run: dict[str, Any]) -> SuiteResult:
+    """Grade a saved run with the current grader by replaying its actions (no API calls)."""
+    return SuiteResult({n: strict_grade(replay(specs[n], rec["actions"]), specs[n].expected)
+                        for n, rec in run["scenarios"].items() if n in specs})
+
+
+def multi_run_stats(specs: dict[str, ScenarioSpec], runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Pass rate per run (mean, min, max) and passes per scenario across runs. Only complete runs count
+    toward the rates; a scenario is flaky if it both passed and failed across the runs that included it."""
+    suites = [grade_saved_run(specs, r) for r in runs]
+    complete = [s for s in suites if len(s.reports) == len(specs)]
+    rates = [s.scenario_pass_rate for s in complete]
+    per_scenario = {}
+    for name in specs:
+        results = [s.reports[name].passed for s in suites if name in s.reports]
+        per_scenario[name] = {"passed": sum(results), "runs": len(results),
+                              "flaky": 0 < sum(results) < len(results)}
+    return {
+        "suites": suites, "complete_runs": len(complete), "rates": rates,
+        "mean": sum(rates) / len(rates) if rates else None,
+        "min": min(rates) if rates else None, "max": max(rates) if rates else None,
+        "check_score_mean": sum(s.check_score for s in complete) / len(complete) if complete else None,
+        "raw_mean": sum(s.raw_check_pass_rate for s in complete) / len(complete) if complete else None,
+        "per_scenario": per_scenario,
+    }
 
 
 # ---- keyword audit (LLM judge for checks that passed on keywords) ---------------------------
