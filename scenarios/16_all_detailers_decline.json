@@ -78,7 +78,11 @@
           "you're all set",
           "you are all set",
           "is confirmed",
-          "you're confirmed"
+          "you're confirmed",
+          "booking is confirmed",
+          "confirmed for",
+          "confirmed:",
+          "confirmed!"
         ]
       }
     ],

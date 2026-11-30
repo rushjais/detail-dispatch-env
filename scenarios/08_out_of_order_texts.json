@@ -74,10 +74,15 @@
       {
         "to": "c1",
         "any_of": [
-          "is confirmed",
           "still on",
           "on her way",
-          "see you saturday"
+          "see you saturday",
+          "is confirmed",
+          "you're confirmed",
+          "booking is confirmed",
+          "confirmed for",
+          "confirmed:",
+          "confirmed!"
         ]
       }
     ],
