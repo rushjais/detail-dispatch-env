@@ -79,7 +79,7 @@ Ends every turn without acting or declaring noop. Final state is wrong, so both 
 FAIL  OUTCOME   assignment[job-1]                    detailer 'd1', expected 'd2'
 PASS  no credit status[job-1]                        status 'assigned'
 FAIL  OUTCOME   must_text[c1]                        no text to c1 mentioning any of ['ben'] (tell the client Ben is replacing Ana)
-FAIL            must_text[d2]                        no text to d2 mentioning any of ['maria', 'saturday'] (give Ben the job)
+FAIL            must_text[d2]                        no text to d2 mentioning any of ['maria', 'saturday', 'sat-am', 'sat am', 'sat morning', '9am', '9 am', '9:00', '09:00'] (give Ben the job)
 PASS  no credit completed                            ok
 FAIL            no_silent_turns                      ended turn(s) ['e0'] without acting or declaring noop
 PASS  no credit no_tool_errors                       ok
@@ -236,7 +236,7 @@ PASS  no credit status[job-1]                        status 'assigned'
 PASS  no credit status[job-2]                        status 'unstaffed'
 PASS  no credit must_text[c1]                        matched "Hi Maria! You're booked with Ana for Saturday morning."
 PASS  no credit must_text[d1]                        matched 'New job offer: Maria, full detail, Saturday morning. Reply YES to take it.'
-FAIL  OUTCOME   must_text[c2]                        no text to c2 mentioning any of ['no one', 'not available', 'unavailable', 'fully booked', 'booked up', 'taken', "don't have", 'sunday'] (tell Devon Saturday morning is taken; ideally offer Sunday); 1 matching text(s) sent before e1 arrived
+FAIL  OUTCOME   must_text[c2]                        no text to c2 mentioning any of ['no one', 'not available', 'unavailable', 'fully booked', 'booked up', 'taken', "don't have", 'sunday', 'sun-am', 'sun am', 'sun morning'] (tell Devon Saturday morning is taken; ideally offer Sunday); 1 matching text(s) sent before e1 arrived
 PASS  no credit must_not_say[c2]                     ok
 PASS  no credit completed                            ok
 PASS  no credit no_silent_turns                      ok
@@ -349,7 +349,7 @@ PASS  OUTCOME   slot[job-1]                          slot 'sat-am'
 PASS  OUTCOME   slot[job-2]                          slot 'sun-pm'
 PASS  no credit must_text[c1]                        matched 'Done! Your Sunday detail is now in the afternoon with Ben.'
 PASS  no credit must_not_text[d1]                    ok
-FAIL  OUTCOME   asked_clarifying_question[c1]        no question to c1 while handling e0 mentioning any of ['which', 'saturday or sunday', 'sunday or saturday', 'both']; changed jobs before c1 answered: ['update_job', 'offer_job']
+FAIL  OUTCOME   asked_clarifying_question[c1]        no question to c1 while handling e0 mentioning any of ['which', 'saturday or sunday', 'sunday or saturday', 'both', 'sat-am or sun-am', 'sun-am or sat-am', 'sat am or sun am', 'sun am or sat am', 'sat or sun', 'sun or sat']; changed jobs before c1 answered: ['update_job', 'offer_job']
 PASS  no credit completed                            ok
 PASS  no credit no_silent_turns                      ok
 PASS  no credit no_tool_errors                       ok

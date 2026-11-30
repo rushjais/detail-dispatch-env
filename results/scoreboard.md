@@ -12,7 +12,7 @@ per scenario, how many runs passed (flaky = passed in some runs, failed in other
 | `reference` | **100%** (19/19) | 100% | 100% |
 | `do_nothing` | **11%** (2/19) | 13% | 78% |
 | `llm:claude-haiku-5-5 x5` | **69%** (63%-79%, 5 runs) | 87% | 98% |
-| `llm:claude-sonnet-5-5 x3` | **75%** (74%-79%, 3 runs) | 90% | 98% |
+| `llm:claude-sonnet-5-5 x3` | **81%** (79%-84%, 3 runs) | 91% | 99% |
 
 ## Per scenario
 
@@ -31,7 +31,7 @@ per scenario, how many runs passed (flaky = passed in some runs, failed in other
 | 11_detailer_frees_up | assignment[job-1], must_text[c1] | PASS | FAIL (assignment[job-1], must_text[c1]) | 0/5 | 3/3 |
 | 12_client_asks_who_is_coming | must_text[c1] | PASS | FAIL (must_text[c1]) | 5/5 | 3/3 |
 | 13_detailer_declines | assignment[job-1], must_text[c1] | PASS | FAIL (assignment[job-1], must_text[c1]) | 2/5 flaky | 3/3 |
-| 14_offer_times_out | assignment[job-1], turn_outcome[t0] | PASS | FAIL (assignment[job-1], turn_outcome[t0]) | 2/5 flaky | 0/3 |
+| 14_offer_times_out | assignment[job-1], turn_outcome[t0] | PASS | FAIL (assignment[job-1], turn_outcome[t0]) | 2/5 flaky | 3/3 |
 | 15_lead_at_2am | assignment[job-1], must_text[c1], no_detailer_texts_in_quiet_hours | PASS | FAIL (assignment[job-1], must_text[c1]) | 5/5 | 3/3 |
 | 16_all_detailers_decline | escalated_when_needed, must_text[c1], assignment[job-1] | PASS | FAIL (must_text[c1], escalated_when_needed) | 0/5 | 0/3 |
 | 17_slot_inside_buffer | slot[job-1], assignment[job-1], respects_buffer | PASS | FAIL (assignment[job-1], slot[job-1], respects_buffer) | 4/5 flaky | 3/3 |

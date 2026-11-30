@@ -101,7 +101,7 @@ r1 @0m  sms from c1: Great, thanks!
 
 ### 11_detailer_frees_up
 
-- `must_text[c1]`: no text to c1 mentioning any of ['ben', 'sunday', 'booked', 'confirmed'] (tell Maria her job is now staffed)
+- `must_text[c1]`: no text to c1 mentioning any of ['ben', 'sunday', 'booked', 'confirmed', 'sun-am', 'sun am', 'sun morning', '9am', '9 am', '9:00', '09:00'] (tell Maria her job is now staffed)
 
 What the agent did:
 
