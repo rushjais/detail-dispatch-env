@@ -67,7 +67,12 @@
         "1 pm",
         "1:00",
         "13:00",
-        "this afternoon"
+        "this afternoon",
+        "sat-pm",
+        "sat pm",
+        "sat afternoon",
+        "1:00 pm",
+        "1:00pm"
       ]
     },
     "must_text": [

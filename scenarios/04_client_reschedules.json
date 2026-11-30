@@ -67,7 +67,10 @@
         "to": "c1",
         "after_event": "e0",
         "any_of": [
-          "sunday"
+          "sunday",
+          "sun-am",
+          "sun am",
+          "sun morning"
         ],
         "about": "confirm the new time"
       },
@@ -76,7 +79,10 @@
         "after_event": "e0",
         "any_of": [
           "sunday",
-          "maria"
+          "maria",
+          "sun-am",
+          "sun am",
+          "sun morning"
         ],
         "about": "give Ben the job"
       },

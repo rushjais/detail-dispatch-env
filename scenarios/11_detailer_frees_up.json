@@ -77,7 +77,14 @@
         "after_event": "e0",
         "any_of": [
           "maria",
-          "sunday"
+          "sunday",
+          "sun-am",
+          "sun am",
+          "sun morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "give Ben the waiting job"
       },
@@ -88,7 +95,14 @@
           "ben",
           "sunday",
           "booked",
-          "confirmed"
+          "confirmed",
+          "sun-am",
+          "sun am",
+          "sun morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "tell Maria her job is now staffed"
       }

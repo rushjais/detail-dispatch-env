@@ -80,7 +80,15 @@
         "after_event": "t0",
         "any_of": [
           "maria",
-          "afternoon"
+          "afternoon",
+          "sat-pm",
+          "sat pm",
+          "sat afternoon",
+          "13:00",
+          "1pm",
+          "1 pm",
+          "1:00 pm",
+          "1:00pm"
         ],
         "about": "offer Ben the job after Ana's offer timed out"
       },

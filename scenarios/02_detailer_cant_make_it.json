@@ -88,7 +88,14 @@
         "after_event": "e0",
         "any_of": [
           "maria",
-          "saturday"
+          "saturday",
+          "sat-am",
+          "sat am",
+          "sat morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "give Ben the job"
       }

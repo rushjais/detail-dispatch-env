@@ -146,10 +146,12 @@ def build_multi_summary(specs, files: list[Path]) -> str:
     """Per model: mean and min-max scenario pass rate over runs, and passes per scenario (flaky if mixed)."""
     loaded = [json.loads(f.read_text()) for f in sorted(files)]
     stats = [multi_run_stats(specs, d["runs"]) for d in loaded]
+    graded_on = grader_version()
     out = ["# LLM agent: repeated runs", "",
-           "Each model played every scenario several times. All runs are graded on the same grader by replaying "
-           "the saved actions. A scenario is **flaky** if it passed in some runs and failed in others.", "",
-           "| Model | Runs | Grader | Scenario pass rate: mean (min-max) | Gated check score (mean) | Cost |",
+           "Each model played every scenario several times. All runs are re-graded by replaying the saved actions "
+           f"on the current grader (**{graded_on}**); *recorded on* is the grader in place when the run was made. "
+           "A scenario is **flaky** if it passed in some runs and failed in others.", "",
+           "| Model | Runs | Recorded on | Scenario pass rate: mean (min-max) | Gated check score (mean) | Cost |",
            "|---|---|---|---|---|---|"]
     for d, st in zip(loaded, stats):
         out.append(f"| `{d['model']}` | {st['complete_runs']} of {len(d['runs'])} complete | `{d['grader']}` | "

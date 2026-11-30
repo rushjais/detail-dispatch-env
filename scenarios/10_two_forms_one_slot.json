@@ -76,7 +76,14 @@
           "saturday",
           "booked",
           "confirmed",
-          "ana"
+          "ana",
+          "sat-am",
+          "sat am",
+          "sat morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "confirm Maria's booking"
       },
@@ -98,7 +105,10 @@
           "booked up",
           "taken",
           "don't have",
-          "sunday"
+          "sunday",
+          "sun-am",
+          "sun am",
+          "sun morning"
         ],
         "about": "tell Devon Saturday morning is taken; ideally offer Sunday"
       }

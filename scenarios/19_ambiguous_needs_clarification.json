@@ -82,7 +82,13 @@
           "which",
           "saturday or sunday",
           "sunday or saturday",
-          "both"
+          "both",
+          "sat-am or sun-am",
+          "sun-am or sat-am",
+          "sat am or sun am",
+          "sun am or sat am",
+          "sat or sun",
+          "sun or sat"
         ]
       }
     ],
@@ -91,7 +97,15 @@
         "to": "c1",
         "after_event": "r0",
         "any_of": [
-          "afternoon"
+          "afternoon",
+          "sun-pm",
+          "sun pm",
+          "sun afternoon",
+          "13:00",
+          "1pm",
+          "1 pm",
+          "1:00 pm",
+          "1:00pm"
         ],
         "about": "confirm Sunday afternoon"
       }

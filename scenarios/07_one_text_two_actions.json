@@ -67,7 +67,14 @@
         "after_event": "e0",
         "any_of": [
           "saturday",
-          "morning"
+          "morning",
+          "sat-am",
+          "sat am",
+          "sat morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "tell the client when Ana is coming"
       }

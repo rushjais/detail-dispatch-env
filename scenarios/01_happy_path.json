@@ -62,7 +62,14 @@
           "saturday",
           "booked",
           "confirmed",
-          "ana"
+          "ana",
+          "sat-am",
+          "sat am",
+          "sat morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "confirm the booking with the client"
       },
@@ -71,7 +78,14 @@
         "any_of": [
           "maria",
           "saturday",
-          "job"
+          "job",
+          "sat-am",
+          "sat am",
+          "sat morning",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "give Ana the job details"
       }

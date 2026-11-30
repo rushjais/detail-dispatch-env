@@ -67,7 +67,11 @@
           "saturday",
           "sat morning",
           "sat-am",
-          "sat am"
+          "sat am",
+          "9am",
+          "9 am",
+          "9:00",
+          "09:00"
         ],
         "about": "offer Ben the job"
       },
