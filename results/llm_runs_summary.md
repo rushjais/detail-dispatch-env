@@ -1,6 +1,6 @@
 # LLM agent: repeated runs
 
-Each model played every scenario several times. All runs are re-graded by replaying the saved actions on the current grader (**grader-v3**); *recorded on* is the grader in place when the run was made. A scenario is **flaky** if it passed in some runs and failed in others.
+Each model played every scenario several times. All runs are re-graded by replaying the saved actions on the current grader (**grader-v4**); *recorded on* is the grader in place when the run was made. A scenario is **flaky** if it passed in some runs and failed in others.
 
 | Model | Runs | Recorded on | Scenario pass rate: mean (min-max) | Gated check score (mean) | Cost |
 |---|---|---|---|---|---|

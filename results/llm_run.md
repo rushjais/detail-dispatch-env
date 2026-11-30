@@ -82,7 +82,7 @@ t1 @20m  timer from env: {"note": "Check whether d2 Ben replied YES/NO to job-1 
 
 ### 04_client_reschedules
 
-- `must_text[d1]`: no text to d1 mentioning any of ['moved', 'reschedul', 'no longer', 'cancel', 'off', "don't need", 'not needed'] (release Ana from the Saturday job)
+- `must_text[d1]`: no text to d1 mentioning any of ['moved', 'reschedul*', 'no longer', 'cancel*', 'off', "don't need", 'not needed'] (release Ana from the Saturday job)
 
 What the agent did:
 
