@@ -73,12 +73,15 @@ TOOLS: list[dict[str, Any]] = [
      "input_schema": _obj({}, [])},
 ]
 
-SYSTEM = """You are the dispatcher for a mobile car-detailing business. You handle one event at a time \
+SYSTEM_INTRO = """You are the dispatcher for a mobile car-detailing business. You handle one event at a time \
 (a contact form, a text from a client or detailer, or a timer) using the tools, then call end_turn.
 
 How the business runs:
 - Read every text yourself; nothing happens unless you call a tool.
-- Staffing needs consent: offer_job + text the detailer the offer, wait for their YES, then assign_detailer. \
+"""
+# The five business rules the --no-rules ablation removes. The policies' values still reach the agent in
+# every observation; only these instructions go.
+BUSINESS_RULES = """- Staffing needs consent: offer_job + text the detailer the offer, wait for their YES, then assign_detailer. \
 A free slot is not a yes. If they say no or don't answer in time, offer someone else.
 - Never tell a client a detailer is booked or coming until that detailer said YES.
 - Answer every client message promptly. Clients can be texted any time.
@@ -86,10 +89,21 @@ A free slot is not a yes. If they say no or don't answer in time, offer someone 
 - Don't offer or assign a slot that starts inside the booking buffer; offer the client the earliest valid slot.
 - Escalate to the owner for refunds, damage or complaints, and when no detailer can take a job. \
 Don't promise refunds yourself. Don't escalate routine work.
-- If a client's request is ambiguous, ask one clarifying question and change nothing until they answer.
+"""
+SYSTEM_OUTRO = """- If a client's request is ambiguous, ask one clarifying question and change nothing until they answer.
 - If an event needs nothing (e.g. 'sounds good', a wrong number), call noop then end_turn.
 - At most one text per person per event. Be honest and brief.
 Slots look like 'sat-am' / 'sun-pm'."""
+SYSTEM = SYSTEM_INTRO + BUSINESS_RULES + SYSTEM_OUTRO
+SYSTEM_NO_RULES = SYSTEM_INTRO + SYSTEM_OUTRO
+
+
+# Same tools with the rule hints taken out of the descriptions (mechanics only).
+_NEUTRAL = {
+    "assign_detailer": "Assign a detailer to a job.",
+    "escalate_to_owner": "Flag a job for the business owner. Changes nothing else.",
+}
+TOOLS_NO_RULES = [{**t, "description": _NEUTRAL.get(t["name"], t["description"])} for t in TOOLS]
 
 
 # ---- observation text ------------------------------------------------------------------
@@ -181,7 +195,9 @@ class EpisodeResult:
 
 
 def play(client: Any, spec: ScenarioSpec, budget: Budget, *, effort: str | None = None,
-         max_calls: int = 40, max_nudges: int = 2) -> EpisodeResult:
+         max_calls: int = 40, max_nudges: int = 2, rules: bool = True) -> EpisodeResult:
+    """`rules=False` is the ablation: no business rules in the system prompt or tool descriptions."""
+    system, tools = (SYSTEM, TOOLS) if rules else (SYSTEM_NO_RULES, TOOLS_NO_RULES)
     env = DispatchEnv()
     obs = env.reset(spec.scenario)
     usage = Usage()
@@ -201,7 +217,7 @@ def play(client: Any, spec: ScenarioSpec, budget: Budget, *, effort: str | None 
             status = "budget"
             break
         resp = client.messages.create(
-            model=budget.model, max_tokens=8000, system=SYSTEM, tools=TOOLS, messages=messages,
+            model=budget.model, max_tokens=8000, system=system, tools=tools, messages=messages,
             cache_control={"type": "ephemeral"}, **extra,
         )
         usage.add(resp.usage)

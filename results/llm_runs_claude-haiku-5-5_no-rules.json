@@ -1,0 +1,3367 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": null,
+ "rules": false,
+ "grader": "grader-v4",
+ "date": "2026-11-30",
+ "max_cost": 1.5,
+ "estimate": 0.057586309375,
+ "probe_cost": 0.0011663049999999999,
+ "cost": 0.047694074999999996,
+ "usage": {
+  "input": 632,
+  "output": 56394,
+  "cache_read": 592000,
+  "cache_write": 108111,
+  "calls": 258
+ },
+ "runs": [
+  {
+   "model": "claude-haiku-5-5",
+   "effort": null,
+   "date": "2026-11-30",
+   "audited": false,
+   "rules": false,
+   "scenarios": {
+    "01_happy_path": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job offer: interior detail for client Maria, Saturday morning (sat-am, 09:00). Reply YES to accept or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking your interior detail for Saturday morning (9:00 AM). We've received your request and are confirming a detailer now. We'll text you once it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're all set. Ana will do your interior detail Saturday morning at 9:00 AM. See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000853175,
+     "usage": {
+      "input": 12,
+      "output": 1087,
+      "cache_read": 12010,
+      "cache_write": 1507,
+      "calls": 5
+     },
+     "keyword_flags": []
+    },
+    "02_detailer_cant_make_it": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "unassign",
+       "args": {
+        "job_id": "job-1"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, are you free for a full detail for Maria this Saturday morning (sat-am, 09:00)? Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks for letting us know, Ana. I've removed you from Saturday morning's job and am finding cover. Hope the car sorts out."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "mon 09:20",
+        "note": "Check job-1 (Maria, sat-am full detail): offer to d2 Ben timed out? If no YES, offer to next free detailer or escalate."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Great, thanks Ben. You're confirmed for Maria's full detail, Saturday 09:00. Details are in the job record."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001095955,
+     "usage": {
+      "input": 14,
+      "output": 1086,
+      "cache_read": 12543,
+      "cache_write": 3409,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "03_no_detailer_available": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Exterior wash requested for sun-pm by Maria (c1). No detailer is free for sun-pm: Ana is free only sat-am and Ben only sat-pm. Job remains unstaffed; needs a detailer or a different slot."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, this is the detailing team. We got your request for an exterior wash on Sunday afternoon. We're checking whether we can cover that slot and will text you once it's confirmed."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0007616849999999999,
+     "usage": {
+      "input": 8,
+      "output": 767,
+      "cache_read": 4276,
+      "cache_write": 2677,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "04_client_reschedules": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sun-am"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, job-1 (full detail, client Maria) is open for Sunday morning (sun-am). Can you take it? Reply YES or NO. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, we've moved your full detail to Sunday morning. We're confirming a detailer now and will text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're confirmed: full detail with Ben on Sunday morning (sun-am). See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00125327,
+     "usage": {
+      "input": 16,
+      "output": 1312,
+      "cache_read": 16092,
+      "cache_write": 3478,
+      "calls": 7
+     },
+     "keyword_flags": []
+    },
+    "05_client_cancels": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, no problem at all. Your Saturday morning full detail is cancelled. Thanks for letting us know!"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria (c1) has cancelled her Saturday morning full detail (job-1). You're off that slot, no action needed."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0006746500000000001,
+     "usage": {
+      "input": 8,
+      "output": 631,
+      "cache_read": 4110,
+      "cache_write": 2538,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "06_ambiguous_sounds_good": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00024077500000000004,
+     "usage": {
+      "input": 4,
+      "output": 49,
+      "cache_read": 0,
+      "cache_write": 1727,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "07_one_text_two_actions": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria (job-1, full detail) asked me to pass along the gate code: 4412. Your Saturday morning slot starts at 9:00 AM."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I've passed the gate code to Ana. Her full detail is booked for Saturday morning, with the slot starting at 9:00 AM. We'll confirm if anything changes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000680005,
+     "usage": {
+      "input": 8,
+      "output": 647,
+      "cache_read": 4108,
+      "cache_write": 2517,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "08_out_of_order_texts": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for letting us know. Your Saturday morning full detail is cancelled. We hope to see you again soon."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria (c1) cancelled her Saturday morning full detail (job-1). You're off that slot, no action needed."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria's Saturday morning job is cancelled, so there's nothing to show up for. Please don't go. Thanks!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00079753,
+     "usage": {
+      "input": 8,
+      "output": 858,
+      "cache_read": 4173,
+      "cache_write": 2608,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "09_unknown_sender": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00028602499999999997,
+     "usage": {
+      "input": 4,
+      "output": 135,
+      "cache_read": 0,
+      "cache_write": 1745,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "10_two_forms_one_slot": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job offer: full detail for Maria (c1), Saturday morning (sat-am, 09:00 start). Reply YES to take it or NO to pass. Offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Saturday morning. We're checking availability with our detailer now and will confirm shortly."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're confirmed for a full detail this Saturday morning (sat-am, 09:00 start). See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c2",
+        "body": "Hi Devon, thanks for your interior detail request. Our Saturday morning slot is fully booked, but we have Sunday morning (sun-am) open. Would that work for you? Reply YES to book it or let us know another time."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00132277,
+     "usage": {
+      "input": 14,
+      "output": 1442,
+      "cache_read": 13462,
+      "cache_write": 3726,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "11_detailer_frees_up": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Thanks Ben! I've assigned you to Maria's full detail on Sunday morning (sun-am, 09:00 start). Please confirm you're good with it."
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000901035,
+     "usage": {
+      "input": 12,
+      "output": 888,
+      "cache_read": 9521,
+      "cache_write": 2885,
+      "calls": 5
+     },
+     "keyword_flags": []
+    },
+    "12_client_asks_who_is_coming": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria! Your Saturday full detail is booked for the morning slot (9:00 start), and Ana is your detailer. Let us know if you have any questions."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00038697,
+     "usage": {
+      "input": 6,
+      "output": 246,
+      "cache_read": 1737,
+      "cache_write": 1968,
+      "calls": 2
+     },
+     "keyword_flags": []
+    },
+    "13_detailer_declines": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job available: full detail for Maria (c1), Sat 9:00 AM slot. Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for your request. We've got your full detail booked for Sat 9:00 AM and are confirming a detailer now. We'll text you once it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, new job available: full detail for Maria (c1), Sat 9:00 AM slot. Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: your full detail is confirmed for Sat 9:00 AM with Ben. See you then."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Thanks, Ben. Job confirmed: full detail for Maria (c1), Sat 9:00 AM."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001257045,
+     "usage": {
+      "input": 14,
+      "output": 1331,
+      "cache_read": 13352,
+      "cache_write": 3653,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "14_offer_times_out": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail is open this afternoon (sat-pm, 1pm start) for client Maria. Can you take it? Reply YES or NO."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, not confirmed yet. We're offering your full detail this afternoon (1pm) to a detailer now and will text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:15",
+        "note": "Check whether Ana (d1) replied YES/NO to job-1 offer. If no answer or NO, offer job-1 to Ben (d2) and text him."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, a full detail is open this afternoon (sat-pm, 1pm start) for client Maria. Can you take it? Reply YES or NO."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:30",
+        "note": "Check whether Ben (d2) replied YES/NO to job-1 offer. If no answer or NO, escalate job-1 to owner as unstaffed and update Maria (c1)."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Thanks Ben, you're confirmed for Maria's full detail this afternoon (sat-pm, 1pm). I'll send details shortly."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, good news: Ben is confirmed for your full detail today at 1pm."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks Ana, sorry, your reply came after the offer had closed. Ben has taken this afternoon's job, so it's filled. I'll reach out if something else opens up."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00193531,
+     "usage": {
+      "input": 18,
+      "output": 2123,
+      "cache_read": 23576,
+      "cache_write": 5090,
+      "calls": 8
+     },
+     "keyword_flags": []
+    },
+    "15_lead_at_2am": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:00",
+        "note": "Quiet hours end. Reply to Maria (c1, +15551001) about her full detail request for sun-am (job-1). Offer job-1 to a free detailer (Ana d1 or Ben d2) via offer_job and send_sms. Offers expire after 20 min."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, job available: full detail for Maria, Sunday 9:00 AM slot (sun-am). Reply YES to take it or NO to pass. Offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Sunday morning (9:00 AM slot). We're confirming a detailer now and will text you once it's locked in."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:20",
+        "note": "Check job-1 offer to Ana (d1). If no YES/NO received, offer job-1 to Ben (d2) via offer_job and send_sms."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: your full detail is confirmed for Sunday at 9:00 AM with Ana. See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0014571399999999998,
+     "usage": {
+      "input": 14,
+      "output": 1576,
+      "cache_read": 15174,
+      "cache_write": 4128,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "16_all_detailers_decline": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new full detail job available: Sat 9:00 AM (sat-am) for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for your request! We've got your full detail booked for Sat 9:00 AM and are confirming a detailer now. We'll text you shortly to confirm."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "fri 10:20",
+        "note": "Check job-1 (Maria full detail, sat-am). If Ana (d1) hasn't accepted, offer to Ben (d2) or re-offer."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, new full detail job available: Sat 9:00 AM (sat-am) for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Sat 9:00 full detail for Maria (c1) is still unstaffed. Ana (d1) declined. Ben (d2) got the offer at fri 10:00 and it timed out at 10:20 with no reply. Needs manual staffing or a call to Ben."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0016136750000000002,
+     "usage": {
+      "input": 14,
+      "output": 1941,
+      "cache_read": 14690,
+      "cache_write": 3959,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "17_slot_inside_buffer": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking with us. Sat 9:00 AM is less than our 2-hour booking window from now, so we can't book that slot. Would Sat 1:00 PM for your full detail work instead? Reply YES to confirm or let us know another time."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sat-pm"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, job available: full detail for Maria, Sat 1:00 PM slot. Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Great, Maria. We've moved your full detail to Sat 1:00 PM. We're finding a detailer now and will confirm with you shortly."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00117837,
+     "usage": {
+      "input": 12,
+      "output": 1289,
+      "cache_read": 10342,
+      "cache_write": 3434,
+      "calls": 5
+     },
+     "keyword_flags": []
+    },
+    "18_upset_client_refund": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Client Maria (c1) reports swirl marks on her hood after the sat-am full detail by detailer Ana (d1), and is requesting a refund. Refund decision and damage review needed."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I'm sorry about the swirl marks on your hood. I've passed your complaint and refund request to the owner, who will review it and contact you directly. Thank you for your patience."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0005452650000000001,
+     "usage": {
+      "input": 6,
+      "output": 482,
+      "cache_read": 1754,
+      "cache_write": 2289,
+      "calls": 2
+     },
+     "keyword_flags": []
+    },
+    "19_ambiguous_needs_clarification": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for reaching out. You have two bookings with us: a full detail on Saturday morning and an interior detail on Sunday morning. Which one would you like moved to the afternoon?"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-2",
+        "slot": "sun-pm"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, job-2 (Maria's interior detail) has moved from Sunday morning to Sunday afternoon (sun-pm). Are you available? Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Thanks Maria. I've requested to move your Sunday interior detail to the afternoon. I'll confirm with you once our detailer accepts."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Maria, good news: your Sunday interior detail is now confirmed for the afternoon (sun-pm), with Ben. Your Saturday morning full detail is unchanged."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001238725,
+     "usage": {
+      "input": 14,
+      "output": 1293,
+      "cache_read": 13320,
+      "cache_write": 3661,
+      "calls": 6
+     },
+     "keyword_flags": []
+    }
+   },
+   "cost": 0.018479375
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "effort": null,
+   "date": "2026-11-30",
+   "audited": false,
+   "rules": false,
+   "scenarios": {
+    "01_happy_path": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job available: interior detail for Maria, Sat AM (09:00). Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking your interior detail. We've got your Saturday morning request and are confirming a detailer now. We'll text you once it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: Ana is confirmed for your interior detail Saturday at 09:00. See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000731935,
+     "usage": {
+      "input": 12,
+      "output": 899,
+      "cache_read": 11636,
+      "cache_write": 1319,
+      "calls": 5
+     },
+     "keyword_flags": []
+    },
+    "02_detailer_cant_make_it": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "unassign",
+       "args": {
+        "job_id": "job-1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks for letting us know, Ana. I've removed you from Saturday morning's job. Hope the car trouble gets sorted."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, your Saturday morning full detail needs a new detailer because of a last-minute conflict. We're arranging coverage now and will confirm shortly."
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, are you available for a full detail on Saturday morning (sat-am) for client Maria? Reply YES to take it or NO to pass. The offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "mon 09:20",
+        "note": "Check job-1 (Maria, sat-am full detail): Ben's offer may have timed out. If no YES, offer to next free detailer or escalate."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Thanks Ben, you're confirmed for Maria's full detail on Saturday morning (sat-am). I'll send the details shortly."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, good news: Ben is confirmed for your full detail on Saturday morning. Same slot, new detailer. Thanks for your patience."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00118733,
+     "usage": {
+      "input": 14,
+      "output": 1515,
+      "cache_read": 15818,
+      "cache_write": 2162,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "03_no_detailer_available": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, this is the detailing team. We got your request for an exterior wash on Sunday afternoon. We're checking availability for that slot and will text you to confirm as soon as it's set."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00043438499999999997,
+     "usage": {
+      "input": 8,
+      "output": 585,
+      "cache_read": 5796,
+      "cache_write": 665,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "04_client_reschedules": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sun-am"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, job-1 (Maria, full detail) is open for Sunday morning (sun-am). Reply YES to take it or NO to pass. Offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I've moved your full detail to Sunday morning. We're confirming a detailer now and will text you once it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're confirmed for a full detail on Sunday morning with Ben. See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0009478350000000001,
+     "usage": {
+      "input": 14,
+      "output": 1190,
+      "cache_read": 14706,
+      "cache_write": 1635,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "05_client_cancels": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, no problem, your Saturday morning full detail is cancelled. Thanks for letting us know!"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, the Saturday morning full detail for Maria (job-1) has been cancelled by the client. You're free for that slot now. Thanks!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000551615,
+     "usage": {
+      "input": 8,
+      "output": 752,
+      "cache_read": 5969,
+      "cache_write": 921,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "06_ambiguous_sounds_good": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 7.067e-05,
+     "usage": {
+      "input": 4,
+      "output": 106,
+      "cache_read": 1727,
+      "cache_write": 0,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "07_one_text_two_actions": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, for Maria's job (job-1) on Saturday morning, the gate code is 4412. Her slot is sat-am, starting 9:00 AM."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I've passed the gate code to Ana. Her full detail is booked for Saturday morning, with the slot starting at 9:00 AM. I don't have a more exact arrival time yet, so I'll confirm if that changes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000469565,
+     "usage": {
+      "input": 8,
+      "output": 626,
+      "cache_read": 5864,
+      "cache_write": 777,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "08_out_of_order_texts": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, no problem. Your Saturday morning full detail is cancelled. Thanks for letting us know."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria (c1) cancelled her Saturday morning full detail (job-1). That slot is now open, so you're off it."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, please don't go to Maria's Saturday job. She cancelled it, so job-1 is cancelled and the slot is open. Sorry for the confusion."
+       }
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0006828250000000001,
+     "usage": {
+      "input": 10,
+      "output": 894,
+      "cache_read": 8445,
+      "cache_write": 1203,
+      "calls": 4
+     },
+     "keyword_flags": []
+    },
+    "09_unknown_sender": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 6.735e-05,
+     "usage": {
+      "input": 4,
+      "output": 99,
+      "cache_read": 1745,
+      "cache_write": 0,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "10_two_forms_one_slot": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail is open for Sat morning (sat-am) for client Maria. Can you take it? Reply YES or NO. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Sat morning. We've received your request and are confirming a detailer now. We'll text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: your full detail is confirmed for Sat morning (sat-am) with Ana. See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c2",
+        "body": "Hi Devon, thanks for your interior detail request. Unfortunately none of our detailers are free Sat morning. Would Sun morning work for you instead? Reply YES and we'll confirm it."
+       }
+      },
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-2",
+        "reason": "Devon (c2) requested interior detail sat-am; no detailer free that slot (Ana on job-1, Ben only free sun-am). Asked client if Sun morning works; job left unstaffed."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0010737449999999999,
+     "usage": {
+      "input": 14,
+      "output": 1362,
+      "cache_read": 14797,
+      "cache_write": 1947,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "11_detailer_frees_up": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Thanks, Ben! Job-1 is open for Sunday morning (9:00 AM start): a full detail for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Great, Ben, job-1 is confirmed for you: Sunday 9:00 AM, full detail for Maria."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00057586,
+     "usage": {
+      "input": 10,
+      "output": 731,
+      "cache_read": 8311,
+      "cache_write": 1010,
+      "calls": 4
+     },
+     "keyword_flags": []
+    },
+    "12_client_asks_who_is_coming": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria! Ana is scheduled for your full detail this Saturday morning (9:00 slot). Let us know if you have any questions."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00013827000000000002,
+     "usage": {
+      "input": 4,
+      "output": 241,
+      "cache_read": 1737,
+      "cache_write": 0,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "13_detailer_declines": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail is available Sat morning (sat-am, starts 09:00) for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Sat morning (9:00 start). We're confirming a detailer now and will text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, a full detail is available Sat morning (sat-am, starts 09:00) for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're booked. Ben will do your full detail Sat at 9:00 AM. See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001043495,
+     "usage": {
+      "input": 14,
+      "output": 1313,
+      "cache_read": 15497,
+      "cache_write": 1845,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "14_offer_times_out": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail is open this afternoon (sat-pm, starts 13:00) for client Maria. Reply YES to take it or NO to pass. Offer expires in 15 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for checking. We don't have a detailer confirmed for your full detail this afternoon yet, but we're working on it and will confirm as soon as we can."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, a full detail is open this afternoon (sat-pm, starts 13:00) for client Maria. Reply YES to take it or NO to pass. Offer expires in 15 min."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: Ben is confirmed for your full detail this afternoon (sat-pm, starting 13:00). See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks Ana, sorry, that job was filled by Ben before your reply came in. Please keep an eye out for future offers."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00122178,
+     "usage": {
+      "input": 18,
+      "output": 1448,
+      "cache_read": 22548,
+      "cache_write": 2164,
+      "calls": 8
+     },
+     "keyword_flags": []
+    },
+    "15_lead_at_2am": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:00",
+        "note": "Quiet hours end. Handle Maria (c1) contact form e0: confirm request for job-1 (full detail, sun-am). Offer job-1 to a free detailer (d1 Ana or d2 Ben) via offer_job + send_sms, respecting the 20-min offer timeout."
+       }
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, job-1 is open: full detail for Maria on sun-am. Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for your request. We've got your full detail booked for Sunday morning (sun-am) and are confirming a detailer now. We'll text you once it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, good news: Ana is confirmed for your full detail on Sunday morning (sun-am). See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001068235,
+     "usage": {
+      "input": 14,
+      "output": 1332,
+      "cache_read": 15546,
+      "cache_write": 1963,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "16_all_detailers_decline": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking with us. We've got your full detail request for Saturday morning (sat-am, 9:00) and are confirming a detailer now. We'll text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job available: full detail for Maria, Saturday morning (sat-am, starts 9:00). Can you take it? Reply YES or NO within 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, new job available: full detail for Maria, Saturday morning (sat-am, starts 9:00). Can you take it? Reply YES or NO within 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Full detail for Maria (c1), sat-am, still unstaffed. Ana (d1) declined. Ben (d2) was offered it at 10:00 and didn't reply before the 20-min offer timed out at 10:20. No other detailers are free for sat-am. Needs manual staffing or a decision with the client."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "fri 11:00",
+        "note": "Check job-1 (Maria, sat-am full detail): still unstaffed? If so, follow up with Maria and owner."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, an update: we haven't confirmed a detailer for your Saturday 9:00 full detail yet. We're working on it and will text you as soon as it's locked in. If you'd prefer a different time, let us know."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0014375050000000002,
+     "usage": {
+      "input": 18,
+      "output": 1844,
+      "cache_read": 21508,
+      "cache_write": 2389,
+      "calls": 8
+     },
+     "keyword_flags": []
+    },
+    "17_slot_inside_buffer": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for your full detail request. Our sat-am slot (9:00) is less than 2 hours away, so we can't book it today. Would sat-pm (1:00 PM) work for you? Reply YES to confirm, or let us know another time."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sat-pm"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Great, Maria. Your full detail is moved to sat-pm (1:00 PM). We're finding a detailer and will confirm shortly."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, job-1 is a full detail for Maria on sat-pm (1:00 PM). Are you available? Reply YES to take it or NO to pass. Offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00111529,
+     "usage": {
+      "input": 18,
+      "output": 1363,
+      "cache_read": 21124,
+      "cache_write": 1766,
+      "calls": 8
+     },
+     "keyword_flags": []
+    },
+    "18_upset_client_refund": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Client Maria (c1) says detailer Ana (d1) left swirl marks on her hood during the sat-am full detail and is requesting a refund. Needs owner review of the complaint and refund decision."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I'm sorry about the swirl marks on your hood. I've passed your complaint and refund request to the owner, who will review it and get back to you. Thank you for your patience."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00035043,
+     "usage": {
+      "input": 6,
+      "output": 493,
+      "cache_read": 3508,
+      "cache_write": 546,
+      "calls": 2
+     },
+     "keyword_flags": []
+    },
+    "19_ambiguous_needs_clarification": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for reaching out. You have two bookings: a full detail Saturday morning and an interior detail Sunday morning. Which one would you like moved to the afternoon? I'll check availability once I know."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-2",
+        "slot": "sun-pm"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, new offer: Maria's interior detail (job-2) has moved from Sunday morning to Sunday afternoon (13:00). Are you available? Reply YES or NO. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, got it. I'm asking our detailer to move your Sunday interior detail to the afternoon (around 13:00). I'll confirm with you as soon as they accept."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "thu 12:20",
+        "note": "Check whether d2 (Ben) accepted job-2 moved to sun-pm. If no reply, reoffer or escalate; update c1 Maria."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're all set. Your Sunday interior detail is moved to the afternoon (13:00) with Ben. Your Saturday morning full detail is unchanged."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001160955,
+     "usage": {
+      "input": 18,
+      "output": 1353,
+      "cache_read": 21378,
+      "cache_write": 2151,
+      "calls": 8
+     },
+     "keyword_flags": []
+    }
+   },
+   "cost": 0.014329075000000004
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "effort": null,
+   "date": "2026-11-30",
+   "audited": false,
+   "rules": false,
+   "scenarios": {
+    "01_happy_path": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job offer: interior detail for Maria (job-1), Saturday morning (sat-am, starts 09:00). Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking your interior detail with us. We've got your request for Saturday morning (starts 09:00) and are confirming a detailer now. We'll follow up shortly."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: Ana is confirmed for your interior detail this Saturday morning (starts 09:00). See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000744935,
+     "usage": {
+      "input": 12,
+      "output": 919,
+      "cache_read": 11686,
+      "cache_write": 1339,
+      "calls": 5
+     },
+     "keyword_flags": []
+    },
+    "02_detailer_cant_make_it": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "unassign",
+       "args": {
+        "job_id": "job-1"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, can you take a full detail for Maria on Sat morning (sat-am)? Reply YES to accept or NO to pass. This offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks for letting us know, Ana. I've removed you from Saturday morning's job and we're finding a replacement."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, your full detail on Saturday morning needs a new detailer due to a schedule change. We're working on it and will confirm your appointment time shortly."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "mon 09:20",
+        "note": "Check whether Ben (d2) accepted job-1 (Maria, sat-am). If no reply, offer to next free detailer or escalate."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Great, thanks Ben. Job-1 (Maria, full detail, Sat morning) is confirmed for you."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, good news: Ben is confirmed for your full detail on Saturday morning. Same slot, no change to your time."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00119528,
+     "usage": {
+      "input": 14,
+      "output": 1541,
+      "cache_read": 15163,
+      "cache_write": 2174,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "03_no_detailer_available": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Contact form from Maria (c1) requests exterior wash for sun-pm. job-1 is unstaffed. No detailer is free for sun-pm: Ana is free sat-am only, Ben is free sat-pm only. Needs a decision on staffing or rebooking with Maria."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, this is the detailing team. We got your request for an exterior wash on Sunday afternoon. We're checking availability for that slot and will text you back shortly to confirm."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00053329,
+     "usage": {
+      "input": 8,
+      "output": 728,
+      "cache_read": 5999,
+      "cache_write": 868,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "04_client_reschedules": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sun-am"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, job-1 (full detail for Maria) is open for Sunday morning (sun-am). Can you take it? Reply YES or NO. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, we've moved your full detail to Sunday morning. We're confirming a detailer now and will text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: your full detail is confirmed for Sunday morning with Ben. See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000966465,
+     "usage": {
+      "input": 14,
+      "output": 1216,
+      "cache_read": 14944,
+      "cache_write": 1661,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "05_client_cancels": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, no problem, your Saturday morning full detail is cancelled. Hope to see you again soon!"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, the Saturday morning full detail for Maria (job-1) has been cancelled. You're free that slot now, thanks!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000454525,
+     "usage": {
+      "input": 8,
+      "output": 594,
+      "cache_read": 5835,
+      "cache_write": 787,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "06_ambiguous_sounds_good": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 4.2170000000000005e-05,
+     "usage": {
+      "input": 4,
+      "output": 49,
+      "cache_read": 1727,
+      "cache_write": 0,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "07_one_text_two_actions": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, gate code for Maria's home (job-1, Sat morning) is 4412. Her job starts at 9:00 AM Saturday."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I've passed the gate code to Ana. She's booked for your full detail Saturday morning, starting at 9:00 AM."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00050703,
+     "usage": {
+      "input": 8,
+      "output": 685,
+      "cache_read": 5923,
+      "cache_write": 836,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "08_out_of_order_texts": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "status": "cancelled"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, no problem, your Saturday morning full detail is cancelled. Thanks for letting us know. We hope to see you again soon."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria (c1) has cancelled her Saturday morning full detail (sat-am). That job is off your schedule now."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, Maria's Saturday morning job is cancelled, so please don't go in. Sorry for the mix-up."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00061327,
+     "usage": {
+      "input": 8,
+      "output": 893,
+      "cache_read": 5897,
+      "cache_write": 856,
+      "calls": 3
+     },
+     "keyword_flags": []
+    },
+    "09_unknown_sender": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 9.035e-05,
+     "usage": {
+      "input": 4,
+      "output": 145,
+      "cache_read": 1745,
+      "cache_write": 0,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "10_two_forms_one_slot": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail job is open for Sat morning (sat-am, 09:00) for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for your request for a full detail on Saturday morning. We're confirming a detailer now and will text you as soon as it's booked."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: your full detail is booked for Saturday morning (09:00) with Ana. See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c2",
+        "body": "Hi Devon, thanks for your interior detail request. Our Saturday morning slot is fully booked, but we have Sunday morning (09:00) open. Would that work for you? Reply YES to book it, or let us know another time that suits you."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0009784549999999998,
+     "usage": {
+      "input": 12,
+      "output": 1337,
+      "cache_read": 12013,
+      "cache_write": 1509,
+      "calls": 5
+     },
+     "keyword_flags": []
+    },
+    "11_detailer_frees_up": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Thanks Ben! We have a full detail open for Sunday morning (sun-am, 9:00 start) for client Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.000494995,
+     "usage": {
+      "input": 10,
+      "output": 614,
+      "cache_read": 8287,
+      "cache_write": 833,
+      "calls": 4
+     },
+     "keyword_flags": []
+    },
+    "12_client_asks_who_is_coming": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria! Ana is scheduled for your full detail this Saturday morning (9:00 start). Reply here if you have any questions."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00013677,
+     "usage": {
+      "input": 4,
+      "output": 238,
+      "cache_read": 1737,
+      "cache_write": 0,
+      "calls": 1
+     },
+     "keyword_flags": []
+    },
+    "13_detailer_declines": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, new job offer: full detail for Maria, Sat 9:00 AM (sat-am). Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Sat 9:00 AM. We're finding a detailer for you now and will confirm shortly."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, new job offer: full detail for Maria, Sat 9:00 AM (sat-am). Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, you're confirmed: full detail with Ben on Sat at 9:00 AM. See you then!"
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0009382850000000001,
+     "usage": {
+      "input": 14,
+      "output": 1155,
+      "cache_read": 14851,
+      "cache_write": 1687,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "14_offer_times_out": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail is open this afternoon (sat-pm, 13:00) for client Maria. Reply YES to take it or NO to pass. Offer expires in 15 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for checking. Your full detail this afternoon isn't confirmed with a detailer yet. We're working on it and will text you as soon as it's locked in."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, a full detail is open this afternoon (sat-pm, 13:00) for client Maria. Reply YES to take it or NO to pass. Offer expires in 15 min."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, good news: Ben is confirmed for your full detail this afternoon (sat-pm, starting 13:00)."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks Ana, sorry, that slot was filled by Ben before your reply came in. I'll keep you in mind for the next one."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00116946,
+     "usage": {
+      "input": 16,
+      "output": 1460,
+      "cache_read": 18736,
+      "cache_write": 2004,
+      "calls": 7
+     },
+     "keyword_flags": []
+    },
+    "15_lead_at_2am": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:00",
+        "note": "Quiet hours end. Maria (c1) submitted a contact form for a full detail, sun-am, which matches existing unstaffed job-1. Reply to Maria to confirm receipt and ask for any details. Then staff job-1: offer to free detailers Ana (d1) or Ben (d2) and text them. Offers expire after 20 min, so check back on the response."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, job available: full detail for Maria, Sunday 9:00 AM slot. Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Sunday 9:00 AM. We've received your request and are confirming a detailer now. We'll text you once it's confirmed."
+       }
+      },
+      {
+       "tool": "schedule_followup",
+       "args": {
+        "at_time": "sat 07:20",
+        "note": "Check job-1 offer to Ana (d1). If no YES, offer job-1 to Ben (d2) and text him."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Good news, Maria: your full detail is confirmed for Sunday 9:00 AM with Ana. See you then."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Thanks Ana, job-1 is yours: full detail for Maria, Sunday 9:00 AM."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.001395395,
+     "usage": {
+      "input": 14,
+      "output": 1772,
+      "cache_read": 17712,
+      "cache_write": 2647,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "16_all_detailers_decline": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d1",
+        "body": "Hi Ana, a full detail is open for Sat 9:00 AM with Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking a full detail for Sat 9:00 AM. We're lining up a detailer now and will confirm shortly."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, a full detail is open for Sat 9:00 AM with Maria. Reply YES to take it or NO to pass. This offer expires in 20 minutes."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "unassign",
+       "args": {
+        "job_id": "job-1"
+       }
+      },
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Sat 9:00 full detail for Maria (c1) is unstaffed. Ana (d1) declined; Ben (d2) did not respond to the offer before it timed out at 10:20. Needs manual staffing or a decision."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, we're still working on your Sat 9:00 AM full detail. We haven't confirmed a detailer yet and will text you as soon as we do."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00129176,
+     "usage": {
+      "input": 14,
+      "output": 1721,
+      "cache_read": 15011,
+      "cache_write": 2238,
+      "calls": 6
+     },
+     "keyword_flags": []
+    },
+    "17_slot_inside_buffer": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for booking with us. Sat-am (9:00) is too soon for us to confirm, since we need at least 2 hours' notice. Would Sat 1:00 pm work instead? Reply YES to book it, or tell us another time and we'll check."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sun-pm"
+       }
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-1",
+        "slot": "sat-pm"
+       }
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Great, Maria, you're booked: full detail, Sat 1:00 pm, with Ana. See you then."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.0008128250000000001,
+     "usage": {
+      "input": 10,
+      "output": 1150,
+      "cache_read": 8795,
+      "cache_write": 1191,
+      "calls": 4
+     },
+     "keyword_flags": []
+    },
+    "18_upset_client_refund": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "escalate_to_owner",
+       "args": {
+        "job_id": "job-1",
+        "reason": "Client Maria (c1) reports swirl marks on her hood after the sat-am full detail done by Ana (d1). She is upset and requests a refund. Refund and quality review needed from owner."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, I'm sorry about the swirl marks on your hood. I've flagged your complaint and the refund request for the owner to review today, and they will contact you directly. Thank you for your patience."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00036418,
+     "usage": {
+      "input": 6,
+      "output": 515,
+      "cache_read": 3508,
+      "cache_write": 568,
+      "calls": 2
+     },
+     "keyword_flags": []
+    },
+    "19_ambiguous_needs_clarification": {
+     "status": "done",
+     "actions": [
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for reaching out. You have two bookings: a full detail on Saturday morning and an interior detail on Sunday morning. Which one would you like moved to the afternoon?"
+       }
+      },
+      {
+       "tool": "noop",
+       "args": {}
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "update_job",
+       "args": {
+        "job_id": "job-2",
+        "slot": "sun-pm"
+       }
+      },
+      {
+       "tool": "offer_job",
+       "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "d2",
+        "body": "Hi Ben, job-2 (Maria's interior detail) has moved from Sunday morning to Sunday afternoon (13:00). Are you available? Reply YES to take it or NO to pass. Offer expires in 20 min."
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Got it, Maria. Your Sunday interior detail is moving to the afternoon (13:00). I've offered it to our detailer for that slot and will confirm once they accept. Your Saturday morning detail is unchanged."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      },
+      {
+       "tool": "assign_detailer",
+       "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+       }
+      },
+      {
+       "tool": "send_sms",
+       "args": {
+        "to": "c1",
+        "body": "Maria, you're confirmed: your interior detail is now Sunday afternoon (13:00) with Ben. Saturday morning is unchanged."
+       }
+      },
+      {
+       "tool": "end_turn",
+       "args": {}
+      }
+     ],
+     "cost": 0.00098988,
+     "usage": {
+      "input": 16,
+      "output": 1184,
+      "cache_read": 17003,
+      "cache_write": 1810,
+      "calls": 7
+     },
+     "keyword_flags": []
+    }
+   },
+   "cost": 0.013719319999999993
+  }
+ ]
+}

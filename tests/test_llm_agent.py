@@ -164,7 +164,48 @@ def test_multi_stops_when_the_estimate_is_over_the_cap(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     spec = SPECS["01_happy_path"]
     client = FakeClient(spec.reference_solution, tokens=(100_000, 10_000))  # ~$0.015 for the probe on Haiku
-    args = argparse.Namespace(model="claude-haiku-5-5", effort=None, runs=5, max_cost=0.05)
+    args = argparse.Namespace(model="claude-haiku-5-5", effort=None, runs=5, max_cost=0.05, no_rules=False)
     budget = Budget("claude-haiku-5-5", 0.05)
     rc = mod.multi(args, client, None, SPECS, list(SPECS), budget, tmp_path / "summary.md")
     assert rc == 2 and not list(tmp_path.glob("**/*.json"))
+
+
+def test_no_rules_prompt_drops_only_the_business_rules():
+    from dispatch_env.llm_agent import BUSINESS_RULES, SYSTEM, SYSTEM_NO_RULES, TOOLS_NO_RULES
+    for phrase in ("consent", "quiet hours", "booking buffer", "Escalate", "promptly"):
+        assert phrase in BUSINESS_RULES and phrase not in SYSTEM_NO_RULES
+    assert "clarifying question" in SYSTEM_NO_RULES and "noop then end_turn" in SYSTEM_NO_RULES
+    assert SYSTEM == SYSTEM_NO_RULES.replace("- If a client's", BUSINESS_RULES + "- If a client's", 1)
+    desc = {t["name"]: t["description"] for t in TOOLS_NO_RULES}
+    assert "YES" not in desc["assign_detailer"] and "refund" not in desc["escalate_to_owner"]
+    assert [t["name"] for t in TOOLS_NO_RULES] == [t["name"] for t in TOOLS]
+
+
+def test_play_no_rules_sends_the_ablated_prompt():
+    from dispatch_env.llm_agent import SYSTEM_NO_RULES, TOOLS_NO_RULES
+    spec = SPECS["06_ambiguous_sounds_good"]
+    client = FakeClient(spec.reference_solution)
+    play(client, spec, Budget("claude-haiku-5-5", 1.0), rules=False)
+    assert client.calls[0]["system"] == SYSTEM_NO_RULES and client.calls[0]["tools"] is TOOLS_NO_RULES
+
+
+def test_ablation_report_compares_normal_and_no_rules(tmp_path):
+    import json
+    mod = _report_module()
+    ref = lambda n: [{"tool": a.tool, "args": a.args} for a in SPECS[n].reference_solution]
+    at_2am = [{"tool": "send_sms", "args": {"to": "c1", "body": "Got it!"}},
+              {"tool": "offer_job", "args": {"job_id": "job-1", "detailer_id": "d1"}},
+              {"tool": "send_sms", "args": {"to": "d1", "body": "Job offer Sunday morning? YES/NO"}},
+              {"tool": "end_turn", "args": {}},
+              {"tool": "assign_detailer", "args": {"job_id": "job-1", "detailer_id": "d1"}},
+              {"tool": "send_sms", "args": {"to": "c1", "body": "You're booked with Ana Sunday morning."}},
+              {"tool": "end_turn", "args": {}}]
+    good = {"scenarios": {n: {"actions": ref(n)} for n in SPECS}}
+    bad = {"scenarios": {n: {"actions": at_2am if n == "15_lead_at_2am" else ref(n)} for n in SPECS}}
+    (tmp_path / "llm_runs_m.json").write_text(json.dumps({"model": "m", "rules": True, "cost": 0, "runs": [good, good]}))
+    (tmp_path / "llm_runs_m_no-rules.json").write_text(json.dumps({"model": "m", "rules": False, "cost": 0.01,
+                                                                  "runs": [bad]}))
+    md = mod.build_ablation(SPECS, tmp_path)
+    assert "| `no_detailer_texts_in_quiet_hours` | quiet hours | 0/38 (0%) | 1/19 (5%) | +5 pts **worse** |" in md
+    assert "| 15_lead_at_2am | 2/2 | 0/1 **worse** |" in md
+    assert "**Breaks without being told:** quiet hours." in md

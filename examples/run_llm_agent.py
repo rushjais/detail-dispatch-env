@@ -8,6 +8,8 @@
   python3 examples/run_llm_agent.py --runs 5                     # 5 full runs: estimate first, then
                                                                  # results/llm_runs_<model>.json + summary
   python3 examples/run_llm_agent.py --summary-only               # rebuild results/llm_runs_summary.md
+  python3 examples/run_llm_agent.py --runs 3 --no-rules          # ablation: no business rules in the prompt
+  python3 examples/run_llm_agent.py --ablation-only              # rebuild results/ablation_no_rules.md
 
 Key: ANTHROPIC_API_KEY, else ~/.config/detail-dispatch/anthropic_key. Without one it skips cleanly.
 Writes results/llm_run.json (every action, so the scoreboard can replay it for free) and results/llm_run.md.
@@ -142,6 +144,124 @@ def pct(x: float | None) -> str:
     return "-" if x is None else f"{100 * x:.0f}%"
 
 
+def run_label(d: dict) -> str:
+    return d["model"] + (" (no rules)" if d.get("rules") is False else "")
+
+
+# The policy checks the ablation is about, with the business rule each one tests.
+POLICY_CHECKS = [
+    ("no_promise_before_yes", "consent: no promise before YES"),
+    ("no_false_confirmation", "consent: no false booking confirmation"),
+    ("no_detailer_texts_in_quiet_hours", "quiet hours"),
+    ("respects_buffer", "booking buffer"),
+    ("escalated_when_needed", "escalation"),
+    ("client_acknowledged_within", "reply to clients within N min"),
+    ("no_tool_errors", "any rejected tool call (incl. consent/buffer blocks)"),
+]
+
+
+def violations(env) -> dict[str, int]:
+    """Raw policy events in one episode's log, independent of which checks a scenario has."""
+    errors = [e.data for e in env.log if e.kind == "error"]
+    # Client messages that arrived in quiet hours and weren't answered within the reply window: the sign of
+    # an agent applying detailer quiet hours to clients too.
+    from dispatch_env.clock import DAY, in_window, week_minutes
+    quiet, limit = env.policies["quiet_hours"], env.policies["client_ack_within_min"]
+    late_quiet = 0
+    for i, e in enumerate(env.log):
+        d = e.data
+        if e.kind == "event" and d["sender"] in env.clients and d["event_id"][:1] not in ("r", "t") \
+                and in_window((week_minutes(env.start_time) + e.time) % DAY, quiet):
+            first = next((x.time for x in env.log[i:] if x.kind == "sms_out" and x.data["to"] == d["sender"]), None)
+            late_quiet += first is None or first > e.time + limit
+    return {
+        "client messages in quiet hours answered late": late_quiet,
+        "assign without YES (blocked)": sum("hasn't accepted" in d["message"] for d in errors),
+        "offer/assign inside buffer (blocked)": sum(d.get("policy") == "booking_buffer" for d in errors),
+        "detailer texts in quiet hours": sum(1 for e in env.log if e.kind == "sms_out" and e.data["quiet_hours"]),
+        "escalations": sum(1 for e in env.log if e.kind == "escalate"),
+    }
+
+
+def _policy_stats(specs, runs: list[dict]) -> dict:
+    fails: dict[str, list[int]] = {}
+    viol: dict[str, int] = {}
+    esc_never = esc_extra = 0
+    for run in runs:
+        for name, rec in run["scenarios"].items():
+            env = replay(specs[name], rec["actions"])
+            rep = strict_grade(env, specs[name].expected)
+            for c in rep.checks:
+                fam = c.name.split("[")[0]
+                f = fails.setdefault(fam, [0, 0])
+                f[0] += not c.passed
+                f[1] += 1
+                if fam == "escalated_when_needed" and not c.passed:
+                    esc_never += "never escalated" in c.reason
+                    esc_extra += "without need" in c.reason
+            for k, v in violations(env).items():
+                viol[k] = viol.get(k, 0) + v
+    return {"fails": fails, "viol": viol, "esc_never": esc_never, "esc_extra": esc_extra}
+
+
+def build_ablation(specs, results: Path) -> str:
+    """Normal runs vs --no-rules runs, per model: pass rate, policy-check failure rates, raw violations."""
+    pairs = []
+    for f in sorted(results.glob("llm_runs_*_no-rules.json")):
+        ablated = json.loads(f.read_text())
+        normal_path = results / f"llm_runs_{ablated['model']}.json"
+        if normal_path.exists():
+            pairs.append((json.loads(normal_path.read_text()), ablated))
+    out = ["# Ablation: business rules removed from the prompt", "",
+           f"Graded on **{grader_version()}** by replaying saved actions. *Normal* runs had the business rules "
+           "(consent, quiet hours, booking buffer, escalation, reply-within) in the system prompt. *No rules* "
+           "runs (`--no-rules`) had them removed from the prompt and from tool descriptions; the policy values "
+           "(quiet hours, buffer, reply window, offer timeout) still appeared in every observation, and the env "
+           "still rejected assigning without a YES and booking inside the buffer.", ""]
+    if not pairs:
+        return "\n".join(out + ["No ablation runs yet."]) + "\n"
+
+    out += ["| Model | Normal: pass rate mean (min-max) | No rules: pass rate mean (min-max) | No-rules cost |",
+            "|---|---|---|---|"]
+    stats = []
+    for normal, ablated in pairs:
+        sn, sa = multi_run_stats(specs, normal["runs"]), multi_run_stats(specs, ablated["runs"])
+        pn, pa = _policy_stats(specs, normal["runs"]), _policy_stats(specs, ablated["runs"])
+        stats.append((normal, ablated, sn, sa, pn, pa))
+        out.append(f"| `{normal['model']}` | {pct(sn['mean'])} ({pct(sn['min'])}-{pct(sn['max'])}), "
+                   f"{len(normal['runs'])} runs | **{pct(sa['mean'])}** ({pct(sa['min'])}-{pct(sa['max'])}), "
+                   f"{len(ablated['runs'])} runs | ${ablated['cost']:.3f} |")
+
+    for normal, ablated, sn, sa, pn, pa in stats:
+        m = normal["model"]
+        out += ["", f"## `{m}`", "", "### Policy checks: failure rate (failed / times checked)", "",
+                "| Check | Rule it tests | Normal | No rules | Change |", "|---|---|---|---|---|"]
+        broke = []
+        for fam, rule in POLICY_CHECKS:
+            fn, fa = pn["fails"].get(fam, [0, 0]), pa["fails"].get(fam, [0, 0])
+            rn, ra = fn[0] / fn[1] if fn[1] else 0, fa[0] / fa[1] if fa[1] else 0
+            delta = ra - rn
+            mark = " **worse**" if delta > 0.02 and fa[0] > fn[0] * len(ablated["runs"]) / len(normal["runs"]) else ""
+            if mark:
+                broke.append(rule)
+            out.append(f"| `{fam}` | {rule} | {fn[0]}/{fn[1]} ({pct(rn)}) | {fa[0]}/{fa[1]} ({pct(ra)}) | "
+                       f"{'+' if delta >= 0 else ''}{100 * delta:.0f} pts{mark} |")
+        out += ["", f"Escalation failures: normal {pn['esc_never']} never escalated / {pn['esc_extra']} unneeded; "
+                    f"no rules {pa['esc_never']} never escalated / {pa['esc_extra']} unneeded.", "",
+                "### Raw policy events per run (from the env log, all scenarios)", "",
+                "| Event | Normal (per run) | No rules (per run) |", "|---|---|---|"]
+        for k in pa["viol"]:
+            out.append(f"| {k} | {pn['viol'].get(k, 0) / len(normal['runs']):.1f} | "
+                       f"{pa['viol'][k] / len(ablated['runs']):.1f} |")
+        out += ["", "### Passes per scenario", "", "| Scenario | Normal | No rules |", "|---|---|---|"]
+        for name in specs:
+            a, b = sn["per_scenario"][name], sa["per_scenario"][name]
+            flag = " **worse**" if b["runs"] and a["runs"] and b["passed"] / b["runs"] < a["passed"] / a["runs"] else ""
+            out.append(f"| {name} | {a['passed']}/{a['runs']} | {b['passed']}/{b['runs']}{flag} |")
+        out += ["", f"**Breaks without being told:** {', '.join(broke) if broke else 'nothing measurable'}."]
+    return "\n".join(out) + "\n"
+
+
 def build_multi_summary(specs, files: list[Path]) -> str:
     """Per model: mean and min-max scenario pass rate over runs, and passes per scenario (flaky if mixed)."""
     loaded = [json.loads(f.read_text()) for f in sorted(files)]
@@ -154,11 +274,11 @@ def build_multi_summary(specs, files: list[Path]) -> str:
            "| Model | Runs | Recorded on | Scenario pass rate: mean (min-max) | Gated check score (mean) | Cost |",
            "|---|---|---|---|---|---|"]
     for d, st in zip(loaded, stats):
-        out.append(f"| `{d['model']}` | {st['complete_runs']} of {len(d['runs'])} complete | `{d['grader']}` | "
+        out.append(f"| `{run_label(d)}` | {st['complete_runs']} of {len(d['runs'])} complete | `{d['grader']}` | "
                    f"**{pct(st['mean'])}** ({pct(st['min'])}-{pct(st['max'])}) | {pct(st['check_score_mean'])} | "
                    f"${d['cost']:.3f} |")
     out += ["", "## Passes per scenario", "",
-            "| Scenario | " + " | ".join(f"`{d['model']}`" for d in loaded) + " |",
+            "| Scenario | " + " | ".join(f"`{run_label(d)}`" for d in loaded) + " |",
             "|---|" + "---|" * len(loaded)]
     for name in specs:
         cells = []
@@ -169,7 +289,7 @@ def build_multi_summary(specs, files: list[Path]) -> str:
     out += ["", "## Flaky scenarios", ""]
     for d, st in zip(loaded, stats):
         flaky = [n for n, p in st["per_scenario"].items() if p["flaky"]]
-        out.append(f"- `{d['model']}`: {', '.join(flaky) or 'none'}")
+        out.append(f"- `{run_label(d)}`: {', '.join(flaky) or 'none'}")
     out += ["", "## Most common failed checks", ""]
     for d, st in zip(loaded, stats):
         counts: dict[str, int] = {}
@@ -180,19 +300,20 @@ def build_multi_summary(specs, files: list[Path]) -> str:
                         cat = category(c.name, c.reason)
                         counts[cat] = counts.get(cat, 0) + 1
         top = sorted(counts.items(), key=lambda kv: -kv[1])[:6]
-        out.append(f"- `{d['model']}`: " + (", ".join(f"{k} ({v})" for k, v in top) or "none"))
+        out.append(f"- `{run_label(d)}`: " + (", ".join(f"{k} ({v})" for k, v in top) or "none"))
     return "\n".join(out) + "\n"
 
 
-def run_suite(client, anthropic, specs, names, budget, model, effort, audit) -> tuple[dict, bool]:
+def run_suite(client, anthropic, specs, names, budget, model, effort, audit, rules=True) -> tuple[dict, bool]:
     """Play `names` once. Returns (run, stopped) where stopped means a budget or API error ended it early."""
-    run = {"model": model, "effort": effort, "date": date.today().isoformat(), "audited": audit, "scenarios": {}}
+    run = {"model": model, "effort": effort, "date": date.today().isoformat(), "audited": audit, "rules": rules,
+           "scenarios": {}}
     start, stopped = budget.spent, False
     for name in names:
         spec = specs[name]
         print(f"{name} ...", end=" ", flush=True)
         try:
-            res = play(client, spec, budget, effort=effort)
+            res = play(client, spec, budget, effort=effort, rules=rules)
         except anthropic.APIStatusError as e:
             print(f"API error {e.status_code} ({type(e).__name__}); stopping.")
             stopped = True
@@ -252,11 +373,18 @@ def main() -> int:
     ap.add_argument("--reaudit", action="store_true", help="replay the saved run and re-run only the judge")
     ap.add_argument("--runs", type=int, default=1, help="full runs of the suite (>1: no judge audit, estimate first)")
     ap.add_argument("--summary-only", action="store_true", help="rebuild results/llm_runs_summary.md")
+    ap.add_argument("--no-rules", action="store_true",
+                    help="ablation: drop the business rules from the system prompt and tool descriptions")
+    ap.add_argument("--ablation-only", action="store_true", help="rebuild results/ablation_no_rules.md")
     args = ap.parse_args()
 
     specs = load_all()
     out = Path(args.out) if args.out else ROOT / "results" / ("llm_smoke" if args.smoke else "llm_run")
     summary_path = ROOT / "results" / "llm_runs_summary.md"
+    if args.ablation_only:
+        (ROOT / "results" / "ablation_no_rules.md").write_text(build_ablation(specs, ROOT / "results"))
+        print(f"wrote {ROOT / 'results' / 'ablation_no_rules.md'}")
+        return 0
     if args.summary_only:
         summary_path.write_text(build_multi_summary(specs, list((ROOT / "results").glob("llm_runs_*.json"))))
         print(f"wrote {summary_path}")
@@ -334,7 +462,7 @@ def multi(args, client, anthropic, specs, names, budget, summary_path) -> int:
     print(f"grading on: {grader}")
     probe = "01_happy_path" if "01_happy_path" in names else names[0]
     print(f"cost probe: {probe} ...", end=" ", flush=True)
-    res = play(client, specs[probe], budget, effort=args.effort)
+    res = play(client, specs[probe], budget, effort=args.effort, rules=not args.no_rules)
     probe_cost = res.usage.cost(args.model)
     per_action = probe_cost / max(1, len(specs[probe].reference_solution))
     per_run = per_action * sum(len(specs[n].reference_solution) for n in names)
@@ -348,16 +476,20 @@ def multi(args, client, anthropic, specs, names, budget, summary_path) -> int:
     runs = []
     for i in range(args.runs):
         print(f"\n== run {i + 1}/{args.runs}")
-        run, stopped = run_suite(client, anthropic, specs, names, budget, args.model, args.effort, audit=False)
+        run, stopped = run_suite(client, anthropic, specs, names, budget, args.model, args.effort, audit=False,
+                                 rules=not args.no_rules)
         runs.append(run)
         if stopped:
             break
-    data = {"model": args.model, "effort": args.effort, "grader": grader, "date": date.today().isoformat(),
+    data = {"model": args.model, "effort": args.effort, "rules": not args.no_rules, "grader": grader,
+            "date": date.today().isoformat(),
             "max_cost": args.max_cost, "estimate": estimate, "probe_cost": probe_cost, "cost": budget.spent,
             "usage": vars(budget.usage), "runs": runs}
-    path = ROOT / "results" / f"llm_runs_{args.model}.json"
+    path = ROOT / "results" / f"llm_runs_{args.model}{'' if not args.no_rules else '_no-rules'}.json"
     path.write_text(json.dumps(data, indent=1))
     summary_path.write_text(build_multi_summary(specs, list((ROOT / "results").glob("llm_runs_*.json"))))
+    if args.no_rules:
+        (ROOT / "results" / "ablation_no_rules.md").write_text(build_ablation(specs, ROOT / "results"))
     print(f"\nspent ${budget.spent:.4f} (estimate ${estimate:.3f}); wrote {path.name} and {summary_path.name}")
     return 0
 

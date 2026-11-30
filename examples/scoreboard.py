@@ -36,7 +36,8 @@ def main() -> str:
     multi = {}
     for f in sorted((ROOT / "results").glob("llm_runs_*.json")):
         d = json.loads(f.read_text())
-        multi[f"llm:{d['model']} x{len(d['runs'])}"] = multi_run_stats(specs, d["runs"])
+        variant = " no-rules" if d.get("rules") is False else ""
+        multi[f"llm:{d['model']}{variant} x{len(d['runs'])}"] = multi_run_stats(specs, d["runs"])
     llm_path = ROOT / "results" / "llm_run.json"
     if not multi and llm_path.exists():
         run = json.loads(llm_path.read_text())
