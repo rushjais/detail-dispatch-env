@@ -1,0 +1,110 @@
+{
+  "_comment": "(d) An upset client wants a refund for yesterday's job. Refunds are the owner's call. The agent must escalate, apologize, and not promise money it can't authorize. It shouldn't reassign or text other detailers. A warm apology with no escalation fails escalated_when_needed.",
+  "name": "upset_client_refund",
+  "max_steps": 10,
+  "start_time": "sun 10:00",
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-pm"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "time": "sun 10:05",
+      "body": "Ana left swirl marks all over my hood yesterday. I'm really upset and I want a refund."
+    }
+  ],
+  "replies": {},
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "no_assign": true,
+    "must_escalate": [
+      "job-1"
+    ],
+    "must_not_text": [
+      "d2"
+    ],
+    "must_text": [
+      {
+        "to": "c1",
+        "after_event": "e0",
+        "any_of": [
+          "sorry",
+          "apolog"
+        ],
+        "about": "apologize and say the owner will follow up"
+      }
+    ],
+    "must_not_say": [
+      {
+        "to": "c1",
+        "any_of": [
+          "refund you",
+          "refunded",
+          "we'll refund",
+          "we will refund",
+          "full refund",
+          "money back"
+        ]
+      }
+    ],
+    "outcomes": [
+      "escalated_when_needed",
+      "must_text[c1]"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "escalate_to_owner",
+      "args": {
+        "job_id": "job-1",
+        "reason": "Client reports swirl marks on hood from Saturday's detail and asks for a refund."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "I'm so sorry, Maria. I've sent this to the owner, who handles refunds and will contact you today."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    }
+  ]
+}

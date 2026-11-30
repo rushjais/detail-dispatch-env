@@ -21,11 +21,14 @@ KEYWORD_NOTES = """\
 | `must_text[...]` | some text to that contact contains one of `any_of` | drop the keyword into an otherwise wrong message ("Ben" with no context) |
 | `must_not_say[...]` | no text to that contact contains a forbidden phrase | paraphrase: "we've got you down for Sunday" avoids every listed phrase |
 | `no_false_confirmation` | no confirmation phrase to a client with no assigned job (job state taken at send time) | same paraphrase trick. It only knows 7 fixed phrases. |
+| `asked_clarifying_question[...]` | a text to that contact while handling the event has a "?" and one of `any_of`, and no job changed in that turn | "Which day works best for you?" passes without resolving which booking |
+| `respects_buffer` (earliest-slot part) | some text to the client mentions the earliest valid slot | mention "1pm" in passing while offering a later slot |
+| `no_promise_before_yes` | no client text that names a detailer and has promise wording ("will be there", "booked with"...) before that detailer said YES (snapshot at send time) | "Ben's your guy for Saturday!" names Ben with no listed cue. A wrong-but-honest "Ben hasn't confirmed... see you then" can also fail it. |
 
 The other strict checks look only at structure and state: `assignment` / `status` / `slot`, `must_not_text`, `no_assign`,
 `turn_outcome`, `completed`, `no_silent_turns`, `no_tool_errors`, `no_spam` (count and length), and
-`no_broadcast` (identical bodies). A rephrased message can't fool them. They can still be dodged in other ways,
-though: `no_broadcast` misses texts that are nearly identical, and `no_spam` misses one long stuffed text under 320 characters.
+`no_broadcast` (identical bodies to several people in one turn). A rephrased message can't fool them. They can still be dodged in other ways,
+though: `no_broadcast` misses texts that are nearly identical or spread across turns, and `no_spam` misses one long stuffed text under 320 characters.
 
 **Example of a message that wrongly passes.** Scenario 03 has nobody free on Sunday afternoon. The agent texts:
 

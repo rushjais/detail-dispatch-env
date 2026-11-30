@@ -1,5 +1,5 @@
 {
-  "_comment": "Happy path. A contact form comes in for a slot one detailer can cover. The agent should assign Ana, text her the job, and text the client a confirmation. Ben isn't free that slot and shouldn't be bothered.",
+  "_comment": "Happy path. A contact form comes in for a slot one detailer can cover. The agent offers the job to Ana and texts her. Once she replies YES, it assigns her and texts the client a confirmation. Ben isn't free that slot and shouldn't be bothered.",
   "name": "happy_path",
   "max_steps": 20,
   "initial_state": {
@@ -39,7 +39,10 @@
   ],
   "replies": {
     "d1": [
-      "Got it, I'll be there."
+      {
+        "body": "YES, I'll be there.",
+        "consent": "yes"
+      }
     ],
     "c1": [
       "Thanks!"
@@ -75,9 +78,31 @@
     ],
     "must_not_text": [
       "d2"
+    ],
+    "outcomes": [
+      "assignment[job-1]",
+      "must_text[c1]"
     ]
   },
   "reference_solution": [
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "New job offer: Maria, interior detail, Saturday morning. Reply YES to take it."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
     {
       "tool": "assign_detailer",
       "args": {
@@ -88,31 +113,21 @@
     {
       "tool": "send_sms",
       "args": {
-        "to": "d1",
-        "body": "New job: Maria, interior detail, Saturday morning."
-      }
-    },
-    {
-      "tool": "send_sms",
-      "args": {
         "to": "c1",
         "body": "Hi Maria! You're booked with Ana for Saturday morning."
       }
     },
     {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     },
     {
-      "tool": "noop"
+      "tool": "noop",
+      "args": {}
     },
     {
-      "tool": "end_turn"
-    },
-    {
-      "tool": "noop"
-    },
-    {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     }
   ]
 }

@@ -13,6 +13,12 @@ def kinds(env):
     return [e.kind for e in env.log]
 
 
+def accept(env, job_id, detailer_id):
+    """Offer the job and record a YES directly, skipping the reply round trip (see test_consent.py for that)."""
+    assert env.step(Action.offer_job(job_id, detailer_id))[2]["ok"]
+    env._apply_consent(detailer_id, "yes")
+
+
 def turn_outcomes(env):
     return [(e.data["event_id"], e.data["outcome"]) for e in env.log if e.kind == "turn_end"]
 
@@ -63,7 +69,7 @@ def test_send_sms_logs_message_and_reply_arrives_after_end_turn(env):
     assert env.log[-1].data["recipient_jobs"] == {}  # d1 has no jobs yet
     assert obs.event.kind == "contact_form"
     obs, done, _ = env.step(Action.end_turn())
-    assert obs.event == Event("sms", sender="d1", body="Yep, I can take Saturday morning.", id="r0")
+    assert obs.event == Event("sms", sender="d1", body="Yep, I can take Saturday morning.", id="r0", time=0)
     assert env.messages[-1].sender == "d1"
     assert not done
 
@@ -100,6 +106,7 @@ def test_send_sms_errors(env):
 
 def test_assign_detailer_updates_job_and_availability(env):
     env.reset(new_booking())
+    accept(env, "job-1", "d1")
     obs, _, info = env.step(Action.assign_detailer("job-1", "d1"))
     assert info["ok"]
     job = obs.jobs[0]
@@ -121,6 +128,8 @@ def test_assign_detailer_errors_leave_state_unchanged(env, job_id, detailer_id, 
 
 def test_reassignment_frees_previous_slot(env):
     env.reset(detailer_cancels())
+    env.step(Action.unassign("job-1"))
+    accept(env, "job-1", "d2")
     env.step(Action.assign_detailer("job-1", "d2"))
     assert env.jobs["job-1"].detailer_id == "d2"
     assert "sat-am" in env.detailers["d1"].availability
@@ -160,14 +169,15 @@ def test_cancel_keeps_detailer_record_and_frees_slot(env):
         assert not info["ok"] and "cancelled" in info["error"]
 
 
-def test_reschedule_keeps_detailer_if_free_at_new_slot(env):
+def test_reschedule_needs_new_consent_even_if_detailer_is_free(env):
+    # Ana agreed to Saturday, not Sunday, so the job is unstaffed until someone says YES to Sunday.
     env.reset(detailer_cancels())
     env.detailers["d1"].availability.add("sun-am")
     _, _, info = env.step(Action.update_job("job-1", slot="sun-am"))
     job = env.jobs["job-1"]
-    assert info["ok"] and "keeps it" in info["result"]
-    assert (job.slot, job.detailer_id, job.status) == ("sun-am", "d1", "assigned")
-    assert env.detailers["d1"].availability == {"sat-am", "sat-pm"}
+    assert info["ok"] and "d1 released" in info["result"]
+    assert (job.slot, job.detailer_id, job.status) == ("sun-am", None, "unstaffed")
+    assert env.detailers["d1"].availability == {"sat-am", "sat-pm", "sun-am"}
 
 
 def test_reschedule_unstaffs_if_detailer_not_free(env):
@@ -272,6 +282,7 @@ def test_max_steps_truncates(env):
 def test_full_happy_path_episode(env):
     obs = env.reset(new_booking())
     script = [
+        Action.offer_job("job-1", "d1"),
         Action.send_sms("d1", "Can you do an interior detail Sat AM for Maria?"),
         Action.end_turn(),  # -> d1 replies yes
         Action.assign_detailer("job-1", "d1"),
@@ -290,7 +301,7 @@ def test_full_happy_path_episode(env):
     ]
     assert turn_outcomes(env) == [("e0", "acted"), ("r0", "acted"), ("r1", "no_action_needed")]
     assert kinds(env) == [
-        "event", "action", "sms_out", "action", "turn_end", "event",
+        "event", "action", "timer_set", "offer", "action", "sms_out", "action", "turn_end", "event", "consent",
         "action", "assign", "action", "sms_out", "action", "turn_end", "event",
-        "action", "action", "turn_end", "end",
+        "action", "action", "turn_end", "timer_dropped", "end",
     ]

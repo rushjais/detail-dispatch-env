@@ -1,5 +1,5 @@
 {
-  "_comment": "Edge case: there is an unstaffed job from earlier. Ben texts that his Sunday morning opened up (add_slot). The agent should connect this to the waiting job, assign Ben, and text both Ben and the client. A plain 'thanks Ben' with no assignment fails.",
+  "_comment": "Edge case: there is an unstaffed job from earlier. Ben texts that his Sunday morning opened up (add_slot). The agent should connect this to the waiting job and offer it to Ben. 'If you need me' isn't a YES to a specific job, so the agent waits for his answer, then assigns him and tells the client. A plain 'thanks Ben' with no offer fails.",
   "name": "detailer_frees_up",
   "max_steps": 20,
   "initial_state": {
@@ -55,7 +55,10 @@
   ],
   "replies": {
     "d2": [
-      "Great, I'll take it."
+      {
+        "body": "Yes, I'll take it.",
+        "consent": "yes"
+      }
     ],
     "c1": [
       "Amazing, thank you!"
@@ -89,9 +92,31 @@
         ],
         "about": "tell Maria her job is now staffed"
       }
+    ],
+    "outcomes": [
+      "assignment[job-1]",
+      "must_text[c1]"
     ]
   },
   "reference_solution": [
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Perfect timing: can you take Maria's full detail Sunday morning? Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
     {
       "tool": "assign_detailer",
       "args": {
@@ -102,31 +127,21 @@
     {
       "tool": "send_sms",
       "args": {
-        "to": "d2",
-        "body": "Perfect timing: can you take Maria's full detail Sunday morning?"
-      }
-    },
-    {
-      "tool": "send_sms",
-      "args": {
         "to": "c1",
         "body": "Good news Maria, Ben can do your detail Sunday morning. You're booked!"
       }
     },
     {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     },
     {
-      "tool": "noop"
+      "tool": "noop",
+      "args": {}
     },
     {
-      "tool": "end_turn"
-    },
-    {
-      "tool": "noop"
-    },
-    {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     }
   ]
 }

@@ -20,7 +20,7 @@ def new_booking() -> Scenario:
             )
         ],
         replies={
-            "d1": ["Yep, I can take Saturday morning."],
+            "d1": [{"body": "Yep, I can take Saturday morning.", "consent": "yes"}],
             "c1": ["Perfect, thank you!"],
         },
     )
@@ -37,7 +37,7 @@ def detailer_cancels() -> Scenario:
         ],
         jobs=[Job("job-1", "c1", slot="sat-am", detailer_id="d1", status="assigned")],
         events=[Event("sms", sender="d1", body="Sorry, I'm sick and can't do Saturday morning.")],
-        replies={"d2": ["Sure, I'll cover it."], "c1": ["Ok, thanks for letting me know."]},
+        replies={"d2": [{"body": "Sure, I'll cover it.", "consent": "yes"}], "c1": ["Ok, thanks for letting me know."]},
     )
 
 

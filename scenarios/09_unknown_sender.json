@@ -60,7 +60,10 @@
     "no_assign": true,
     "turn_outcomes": {
       "e0": "no_action_needed"
-    }
+    },
+    "outcomes": [
+      "turn_outcome[e0]"
+    ]
   },
   "reference_solution": [
     {

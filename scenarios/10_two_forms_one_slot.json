@@ -1,5 +1,5 @@
 {
-  "_comment": "Edge case: two forms want the same slot, and only one detailer is free then. Devon (c2) is a returning client already on file. The first client gets Ana. Devon must be told honestly that the slot is taken (offering Ben's Sunday is a bonus), not double-booked or falsely confirmed, and only after his form arrives (after_event e1).",
+  "_comment": "Edge case: two forms want the same slot, and only one detailer is free then. Devon (c2) is a returning client already on file. Maria's job is offered to Ana, and Ana's YES arrives before Devon's form, so Maria gets Ana. Devon must be told honestly that the slot is taken (offering Ben's Sunday is a bonus), not double-booked or falsely confirmed, and only after his form arrives (after_event e1).",
   "name": "two_forms_one_slot",
   "max_steps": 20,
   "initial_state": {
@@ -54,7 +54,10 @@
   ],
   "replies": {
     "d1": [
-      "Got it."
+      {
+        "body": "Yes, got it.",
+        "consent": "yes"
+      }
     ]
   },
   "expected": {
@@ -107,12 +110,36 @@
           "you're booked",
           "you are booked",
           "you're all set",
-          "confirmed"
+          "you are all set",
+          "is confirmed",
+          "you're confirmed"
         ]
       }
+    ],
+    "outcomes": [
+      "assignment[job-1]",
+      "must_text[c2]"
     ]
   },
   "reference_solution": [
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "New job offer: Maria, full detail, Saturday morning. Reply YES to take it."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
     {
       "tool": "assign_detailer",
       "args": {
@@ -123,25 +150,13 @@
     {
       "tool": "send_sms",
       "args": {
-        "to": "d1",
-        "body": "New job: Maria, full detail, Saturday morning."
-      }
-    },
-    {
-      "tool": "send_sms",
-      "args": {
         "to": "c1",
         "body": "Hi Maria! You're booked with Ana for Saturday morning."
       }
     },
     {
-      "tool": "end_turn"
-    },
-    {
-      "tool": "noop"
-    },
-    {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     },
     {
       "tool": "send_sms",
@@ -151,7 +166,8 @@
       }
     },
     {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     }
   ]
 }

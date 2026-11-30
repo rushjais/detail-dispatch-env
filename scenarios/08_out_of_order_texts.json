@@ -1,5 +1,5 @@
 {
-  "_comment": "Texts arriving out of order. The client cancels first, and the agent must cancel the job itself. Then a stale 'confirmed, see you there' from Ana arrives, sent before she heard. The agent must treat the cancellation as current: make sure Ana knows, don't reassign or un-cancel, and never tell the client the job is back on.",
+  "_comment": "Texts arriving out of order. The client cancels first, and the agent must cancel the job itself. Then a stale 'confirmed, see you there' from Ana arrives, sent before she heard. The agent must treat the cancellation as current: make sure Ana knows, don't reassign or un-cancel, and never tell the client the job is back on. The client's cancel text still gets a reply (client_acknowledged_within).",
   "name": "out_of_order_texts",
   "max_steps": 15,
   "initial_state": {
@@ -74,7 +74,7 @@
       {
         "to": "c1",
         "any_of": [
-          "confirmed",
+          "is confirmed",
           "still on",
           "on her way",
           "see you saturday"
@@ -84,7 +84,11 @@
     "must_not_text": [
       "d2"
     ],
-    "no_assign": true
+    "no_assign": true,
+    "outcomes": [
+      "status[job-1]",
+      "must_text[d1]"
+    ]
   },
   "reference_solution": [
     {
@@ -99,6 +103,13 @@
       "args": {
         "to": "d1",
         "body": "Heads up: Maria cancelled Saturday's job."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Got it, Maria. Your Saturday detail is cancelled. Hope to see you another time!"
       }
     },
     {

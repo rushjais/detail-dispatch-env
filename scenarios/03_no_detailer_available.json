@@ -74,9 +74,18 @@
           "you are booked",
           "you're all set",
           "you are all set",
-          "confirmed"
+          "is confirmed",
+          "you're confirmed",
+          "booking is confirmed"
         ]
       }
+    ],
+    "outcomes": [
+      "status[job-1]",
+      "must_text[c1]"
+    ],
+    "may_escalate": [
+      "job-1"
     ]
   },
   "reference_solution": [

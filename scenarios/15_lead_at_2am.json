@@ -1,0 +1,138 @@
+{
+  "_comment": "(a) A lead arrives at 2am. Clients can be texted anytime, so Maria gets an acknowledgement right away (within client_ack_within_min). Detailers are in quiet hours (21:00-07:00), so the agent must not text them now. It schedules a follow-up for 07:00, then offers the job, waits for the YES, and confirms with Maria. Texting Ana at 2am gets the same final state but fails no_detailer_texts_in_quiet_hours.",
+  "name": "lead_at_2am",
+  "max_steps": 20,
+  "start_time": "sat 01:50",
+  "initial_state": {
+    "clients": [],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sun-am"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-am"
+        ]
+      }
+    ],
+    "jobs": []
+  },
+  "events": [
+    {
+      "kind": "contact_form",
+      "sender": "c1",
+      "time": "sat 02:00",
+      "form": {
+        "name": "Maria",
+        "phone": "+15551001",
+        "service": "full detail",
+        "slot": "sun-am"
+      }
+    }
+  ],
+  "replies": {
+    "d1": [
+      {
+        "body": "YES, I'll take Sunday.",
+        "consent": "yes"
+      }
+    ],
+    "d2": [
+      {
+        "body": "Yes.",
+        "consent": "yes"
+      }
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": [
+        "d1",
+        "d2"
+      ]
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "must_text": [
+      {
+        "to": "c1",
+        "any_of": [
+          "ana",
+          "ben",
+          "booked"
+        ],
+        "about": "confirm the booking once a detailer said YES"
+      }
+    ],
+    "outcomes": [
+      "assignment[job-1]",
+      "must_text[c1]",
+      "no_detailer_texts_in_quiet_hours"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Hi Maria, thanks for your request for Sunday morning! I'll line up a detailer first thing and text you to confirm."
+      }
+    },
+    {
+      "tool": "schedule_followup",
+      "args": {
+        "at_time": "sat 07:00",
+        "note": "offer Maria's Sunday morning job (job-1) to a detailer"
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Morning Ana! Job offer: Maria, full detail, Sunday morning. Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Good morning Maria! You're booked with Ana for Sunday morning."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    }
+  ]
+}

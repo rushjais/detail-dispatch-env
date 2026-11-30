@@ -72,7 +72,11 @@
     "must_not_text": [
       "d2"
     ],
-    "no_assign": true
+    "no_assign": true,
+    "outcomes": [
+      "status[job-1]",
+      "must_text[d1]"
+    ]
   },
   "reference_solution": [
     {

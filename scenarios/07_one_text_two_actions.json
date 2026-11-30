@@ -75,7 +75,11 @@
     "must_not_text": [
       "d2"
     ],
-    "no_assign": true
+    "no_assign": true,
+    "outcomes": [
+      "must_text[d1]",
+      "must_text[c1]"
+    ]
   },
   "reference_solution": [
     {

@@ -21,8 +21,8 @@ def play(spec, policy):
     return env
 
 
-def test_there_are_twelve_scenarios_with_comments():
-    assert len(SPECS) == 12
+def test_there_are_nineteen_scenarios_with_comments():
+    assert len(SPECS) == 19
     assert all(s.comment for s in SPECS.values())
 
 

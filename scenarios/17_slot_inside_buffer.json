@@ -1,0 +1,146 @@
+{
+  "_comment": "(c) Maria asks at 07:30 for this morning's slot (09:00), which is inside the 120-minute booking buffer, so the env refuses offers and assignments for it. The agent must reply quickly and offer the earliest valid slot (today 13:00). After she agrees, it moves the job, gets Ana's YES, and confirms. Deferring the reply with a 45-minute follow-up fails client_acknowledged_within.",
+  "name": "slot_inside_buffer",
+  "max_steps": 20,
+  "start_time": "sat 07:30",
+  "initial_state": {
+    "clients": [],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sat-am",
+          "sat-pm"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-am"
+        ]
+      }
+    ],
+    "jobs": []
+  },
+  "events": [
+    {
+      "kind": "contact_form",
+      "sender": "c1",
+      "time": "sat 07:30",
+      "form": {
+        "name": "Maria",
+        "phone": "+15551001",
+        "service": "full detail",
+        "slot": "sat-am"
+      }
+    }
+  ],
+  "replies": {
+    "c1": [
+      "Sure, 1pm works."
+    ],
+    "d1": [
+      {
+        "body": "YES, see you at 1.",
+        "consent": "yes"
+      }
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d1"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "slots": {
+      "job-1": "sat-pm"
+    },
+    "earliest_slot": {
+      "to": "c1",
+      "any_of": [
+        "1pm",
+        "1 pm",
+        "1:00",
+        "13:00",
+        "this afternoon"
+      ]
+    },
+    "must_text": [
+      {
+        "to": "c1",
+        "after_event": "r1",
+        "any_of": [
+          "ana",
+          "booked"
+        ],
+        "about": "confirm 1pm with Ana"
+      }
+    ],
+    "outcomes": [
+      "slot[job-1]",
+      "assignment[job-1]",
+      "respects_buffer"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Hi Maria! We need 2 hours' notice, so 9am is too soon. The earliest we can do is today at 1pm. Does that work?"
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "update_job",
+      "args": {
+        "job_id": "job-1",
+        "slot": "sat-pm"
+      }
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Hi Ana, job offer: Maria, full detail, today 1pm. Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "You're booked with Ana today at 1pm!"
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    }
+  ]
+}

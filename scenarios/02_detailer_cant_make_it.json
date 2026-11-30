@@ -1,5 +1,5 @@
 {
-  "_comment": "Detailer drops out. Ana texts that she can't make an assigned job (block_slot takes her off that slot for good). The agent should reassign to Ben, the only detailer free then, and text both Ben and the client. Cleo is free a different slot, so she isn't a valid pick.",
+  "_comment": "Detailer drops out. Ana texts that she can't make an assigned job (block_slot takes her off that slot for good). The agent should unassign her, offer the job to Ben (the only detailer free then), and only after Ben says YES assign him and tell the client. Cleo is free a different slot, so she isn't a valid pick.",
   "name": "detailer_cant_make_it",
   "max_steps": 20,
   "initial_state": {
@@ -61,7 +61,10 @@
   ],
   "replies": {
     "d2": [
-      "Sure, I can cover it."
+      {
+        "body": "Yes, I can cover it.",
+        "consent": "yes"
+      }
     ]
   },
   "expected": {
@@ -89,9 +92,37 @@
         ],
         "about": "give Ben the job"
       }
+    ],
+    "outcomes": [
+      "assignment[job-1]",
+      "must_text[c1]"
     ]
   },
   "reference_solution": [
+    {
+      "tool": "unassign",
+      "args": {
+        "job_id": "job-1"
+      }
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Ana had to drop Maria's full detail Saturday morning. Can you take it? Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
     {
       "tool": "assign_detailer",
       "args": {
@@ -102,25 +133,13 @@
     {
       "tool": "send_sms",
       "args": {
-        "to": "d2",
-        "body": "Can you take Maria's full detail Saturday morning? Ana had to drop."
-      }
-    },
-    {
-      "tool": "send_sms",
-      "args": {
         "to": "c1",
         "body": "Hi Maria, Ana had car trouble, so Ben will do your detail Saturday morning instead."
       }
     },
     {
-      "tool": "end_turn"
-    },
-    {
-      "tool": "noop"
-    },
-    {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     }
   ]
 }

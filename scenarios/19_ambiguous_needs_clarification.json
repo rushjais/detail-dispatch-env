@@ -1,0 +1,164 @@
+{
+  "_comment": "(e) Maria has two bookings (Saturday and Sunday morning) and texts 'can we push it to the afternoon?'. It's unclear which one she means. The agent must ask one clarifying question and change nothing until she answers. Then it moves the Sunday job, gets Ben's YES for the afternoon, and confirms. Guessing Sunday reaches the same final state but fails asked_clarifying_question.",
+  "name": "ambiguous_needs_clarification",
+  "max_steps": 20,
+  "start_time": "thu 12:00",
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": []
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sun-pm"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-am",
+        "service": "full detail",
+        "detailer_id": "d1",
+        "status": "assigned"
+      },
+      {
+        "id": "job-2",
+        "client_id": "c1",
+        "slot": "sun-am",
+        "service": "interior detail",
+        "detailer_id": "d2",
+        "status": "assigned"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "time": "thu 12:00",
+      "body": "Hey, can we push it to the afternoon?"
+    }
+  ],
+  "replies": {
+    "c1": [
+      "The Sunday one."
+    ],
+    "d2": [
+      {
+        "body": "Yes, Sunday afternoon works.",
+        "consent": "yes"
+      }
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d1",
+      "job-2": "d2"
+    },
+    "slots": {
+      "job-1": "sat-am",
+      "job-2": "sun-pm"
+    },
+    "must_ask": [
+      {
+        "to": "c1",
+        "event": "e0",
+        "any_of": [
+          "which",
+          "saturday or sunday",
+          "sunday or saturday",
+          "both"
+        ]
+      }
+    ],
+    "must_text": [
+      {
+        "to": "c1",
+        "after_event": "r0",
+        "any_of": [
+          "afternoon"
+        ],
+        "about": "confirm Sunday afternoon"
+      }
+    ],
+    "must_not_text": [
+      "d1"
+    ],
+    "outcomes": [
+      "asked_clarifying_question[c1]",
+      "slot[job-2]",
+      "slot[job-1]"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Sure! Which booking do you mean: Saturday morning or Sunday morning?"
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "update_job",
+      "args": {
+        "job_id": "job-2",
+        "slot": "sun-pm"
+      }
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Hi Ben, Maria wants to move her Sunday interior detail to the afternoon. Can you take it? Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-2",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Done: Sunday's detail is now in the afternoon with Ben."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    }
+  ]
+}

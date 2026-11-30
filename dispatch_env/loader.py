@@ -2,10 +2,11 @@
 
 File shape:
   _comment            what the scenario tests (ignored by the env)
-  name, max_steps
+  name, max_steps, start_time (default "mon 09:00"), offer_timeout_min (default 20)
+  policies            overrides for models.DEFAULT_POLICIES (quiet_hours, booking_buffer_min, ...)
   initial_state       {clients, detailers, jobs}
-  events              [{kind, sender, body?, form?, effects?}]
-  replies             {contact_id: [reply, ...]}
+  events              [{kind, sender, body?, form?, effects?, time?}]  time: minutes or "sat 09:15"
+  replies             {contact_id: [reply, ...]}  reply: str or {body, consent?, delay_min?}
   expected            outcome spec, see grading.check_outcome
   reference_solution  one known-good action list (for tests; never show it to the agent)
 """
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .models import Action, Client, Detailer, Event, Job, Scenario
+from .models import DEFAULT_START, Action, Client, Detailer, Event, Job, Scenario
 
 SCENARIO_DIR = Path(__file__).resolve().parents[1] / "scenarios"
 
@@ -41,6 +42,9 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
         events=[Event(**e) for e in raw.get("events", [])],
         replies=raw.get("replies", {}),
         max_steps=raw.get("max_steps", 50),
+        start_time=raw.get("start_time", DEFAULT_START),
+        offer_timeout_min=raw.get("offer_timeout_min", 20),
+        policies=raw.get("policies", {}),
     )
     reference = [Action(a["tool"], a.get("args", {})) for a in raw.get("reference_solution", [])]
     return ScenarioSpec(scenario, raw.get("expected", {}), reference, raw.get("_comment", ""))

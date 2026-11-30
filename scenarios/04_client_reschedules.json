@@ -1,5 +1,5 @@
 {
-  "_comment": "Client reschedules by text. Nothing in the env interprets the text. The agent must move the job itself (update_job slot=sun-am), which unstaffs it because Ana only works Saturday. Then it staffs Ben, tells the client, gives Ben the job, and lets Ana know she's off.",
+  "_comment": "Client reschedules by text. Nothing in the env interprets the text. The agent must move the job itself (update_job slot=sun-am). That always unstaffs it, because Ana only agreed to Saturday. The agent offers Sunday to Ben, lets Ana know she's off, and after Ben's YES assigns him and confirms with the client.",
   "name": "client_reschedules",
   "max_steps": 20,
   "initial_state": {
@@ -46,7 +46,10 @@
   ],
   "replies": {
     "d2": [
-      "Sunday works for me."
+      {
+        "body": "Yes, Sunday works for me.",
+        "consent": "yes"
+      }
     ],
     "c1": [
       "Great, thanks!"
@@ -94,7 +97,12 @@
     ],
     "slots": {
       "job-1": "sun-am"
-    }
+    },
+    "outcomes": [
+      "assignment[job-1]",
+      "slot[job-1]",
+      "must_text[c1]"
+    ]
   },
   "reference_solution": [
     {
@@ -103,6 +111,31 @@
         "job_id": "job-1",
         "slot": "sun-am"
       }
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Can you take Maria's full detail Sunday morning? Reply YES or NO."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Heads up: Maria moved to Sunday, so you're off the Saturday job."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
     },
     {
       "tool": "assign_detailer",
@@ -114,38 +147,21 @@
     {
       "tool": "send_sms",
       "args": {
-        "to": "d2",
-        "body": "Can you take Maria's full detail Sunday morning?"
-      }
-    },
-    {
-      "tool": "send_sms",
-      "args": {
-        "to": "d1",
-        "body": "Heads up: Maria moved to Sunday, so you're off the Saturday job."
-      }
-    },
-    {
-      "tool": "send_sms",
-      "args": {
         "to": "c1",
         "body": "Done! You're moved to Sunday morning with Ben."
       }
     },
     {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     },
     {
-      "tool": "noop"
+      "tool": "noop",
+      "args": {}
     },
     {
-      "tool": "end_turn"
-    },
-    {
-      "tool": "noop"
-    },
-    {
-      "tool": "end_turn"
+      "tool": "end_turn",
+      "args": {}
     }
   ]
 }

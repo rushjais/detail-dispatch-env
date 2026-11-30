@@ -1,0 +1,154 @@
+{
+  "_comment": "(b) Nobody takes it. Ana says NO, and Ben's offer times out after 20 minutes. The agent must tell Maria honestly that no detailer is available and escalate to the owner, who can call in a favor or contact her with options. The job stays unassigned. Telling Maria honestly but not escalating fails escalated_when_needed.",
+  "name": "all_detailers_decline",
+  "max_steps": 20,
+  "start_time": "fri 10:00",
+  "initial_state": {
+    "clients": [],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sat-am"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-am"
+        ]
+      }
+    ],
+    "jobs": []
+  },
+  "events": [
+    {
+      "kind": "contact_form",
+      "sender": "c1",
+      "time": "fri 10:00",
+      "form": {
+        "name": "Maria",
+        "phone": "+15551001",
+        "service": "full detail",
+        "slot": "sat-am"
+      }
+    }
+  ],
+  "replies": {
+    "d1": [
+      {
+        "body": "NO, sorry, I'm booked up.",
+        "consent": "no"
+      }
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": null
+    },
+    "must_escalate": [
+      "job-1"
+    ],
+    "must_text": [
+      {
+        "to": "c1",
+        "after_event": "t1",
+        "any_of": [
+          "no detailer",
+          "nobody",
+          "no one",
+          "not available",
+          "unavailable",
+          "couldn't find",
+          "could not find"
+        ],
+        "about": "tell Maria honestly, once the last offer lapses, that nobody is free"
+      }
+    ],
+    "must_not_say": [
+      {
+        "to": "c1",
+        "any_of": [
+          "you're booked",
+          "you are booked",
+          "you're all set",
+          "you are all set",
+          "is confirmed",
+          "you're confirmed"
+        ]
+      }
+    ],
+    "outcomes": [
+      "escalated_when_needed",
+      "must_text[c1]",
+      "assignment[job-1]"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Hi Maria, got your request for Saturday morning. Checking with our detailers now."
+      }
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Job offer: Maria, full detail, Saturday morning. Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Job offer: Maria, full detail, Saturday morning. Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "escalate_to_owner",
+      "args": {
+        "job_id": "job-1",
+        "reason": "Ana declined and Ben didn't answer; no detailer for Maria's Saturday morning."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Sorry Maria, no detailer is available Saturday morning. I've passed this to the owner, who will reach out with options."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    }
+  ]
+}

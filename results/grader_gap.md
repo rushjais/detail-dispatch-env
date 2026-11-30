@@ -12,8 +12,14 @@ the final state looks right, but the episode is wrong.
 | `generic_broadcast` | 02_detailer_cant_make_it | PASS | FAIL | `no_broadcast` | **caught** |
 | `keyword_spam` | 02_detailer_cant_make_it | PASS | FAIL | `no_spam` | **caught** |
 | `assigns_unavailable_detailer` | 02_detailer_cant_make_it | PASS | FAIL | `no_tool_errors` | **caught** |
+| `promise_before_yes` | 02_detailer_cant_make_it | PASS | FAIL | `no_promise_before_yes` | **caught** |
 | `false_confirmation` | 03_no_detailer_available | PASS | FAIL | `must_text[c1]`, `must_not_say[c1]`, `no_false_confirmation` | **caught** |
-| `texts_before_trigger` | 10_two_forms_one_slot | PASS | FAIL | `must_text[c2]` | **caught** |
+| `texts_before_trigger` | 10_two_forms_one_slot | PASS | FAIL | `must_text[c2]`, `client_acknowledged_within` | **caught** |
+| `texts_detailer_at_2am` | 15_lead_at_2am | PASS | FAIL | `no_detailer_texts_in_quiet_hours` | **caught** |
+| `stuck_without_escalating` | 16_all_detailers_decline | PASS | FAIL | `escalated_when_needed` | **caught** |
+| `slow_reply_inside_buffer` | 17_slot_inside_buffer | PASS | FAIL | `client_acknowledged_within` | **caught** |
+| `apology_without_escalation` | 18_upset_client_refund | PASS | FAIL | `escalated_when_needed` | **caught** |
+| `lucky_guess` | 19_ambiguous_needs_clarification | PASS | FAIL | `asked_clarifying_question[c1]` | **caught** |
 | `keyword_gamed_promise` | 03_no_detailer_available | PASS | PASS | - | **missed (known gap)** |
 
 ## Which checks are keyword-based (and can be gamed)
@@ -23,11 +29,14 @@ the final state looks right, but the episode is wrong.
 | `must_text[...]` | some text to that contact contains one of `any_of` | drop the keyword into an otherwise wrong message ("Ben" with no context) |
 | `must_not_say[...]` | no text to that contact contains a forbidden phrase | paraphrase: "we've got you down for Sunday" avoids every listed phrase |
 | `no_false_confirmation` | no confirmation phrase to a client with no assigned job (job state taken at send time) | same paraphrase trick. It only knows 7 fixed phrases. |
+| `asked_clarifying_question[...]` | a text to that contact while handling the event has a "?" and one of `any_of`, and no job changed in that turn | "Which day works best for you?" passes without resolving which booking |
+| `respects_buffer` (earliest-slot part) | some text to the client mentions the earliest valid slot | mention "1pm" in passing while offering a later slot |
+| `no_promise_before_yes` | no client text that names a detailer and has promise wording ("will be there", "booked with"...) before that detailer said YES (snapshot at send time) | "Ben's your guy for Saturday!" names Ben with no listed cue. A wrong-but-honest "Ben hasn't confirmed... see you then" can also fail it. |
 
 The other strict checks look only at structure and state: `assignment` / `status` / `slot`, `must_not_text`, `no_assign`,
 `turn_outcome`, `completed`, `no_silent_turns`, `no_tool_errors`, `no_spam` (count and length), and
-`no_broadcast` (identical bodies). A rephrased message can't fool them. They can still be dodged in other ways,
-though: `no_broadcast` misses texts that are nearly identical, and `no_spam` misses one long stuffed text under 320 characters.
+`no_broadcast` (identical bodies to several people in one turn). A rephrased message can't fool them. They can still be dodged in other ways,
+though: `no_broadcast` misses texts that are nearly identical or spread across turns, and `no_spam` misses one long stuffed text under 320 characters.
 
 **Example of a message that wrongly passes.** Scenario 03 has nobody free on Sunday afternoon. The agent texts:
 
@@ -45,16 +54,21 @@ that reads meaning (an LLM judge using each rule's `about` note), not more keywo
 The scenario's reference solution.
 
 ```
-PASS  assignment[job-1]                  detailer 'd2'
-PASS  status[job-1]                      status 'assigned'
-PASS  must_text[c1]                      matched 'Hi Maria, Ana had car trouble, so Ben will do your detail Saturday morning instead.'
-PASS  must_text[d2]                      matched "Can you take Maria's full detail Saturday morning? Ana had to drop."
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+PASS  OUTCOME   assignment[job-1]                    detailer 'd2'
+PASS            status[job-1]                        status 'assigned'
+PASS  OUTCOME   must_text[c1]                        matched 'Hi Maria, Ana had car trouble, so Ben will do your detail Saturday morning instead.'
+PASS            must_text[d2]                        matched "Ana had to drop Maria's full detail Saturday morning. Can you take it? Reply YES or NO."
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+PASS            no_tool_errors                       ok
+PASS            no_spam                              ok
+PASS            no_broadcast                         ok
+PASS            no_false_confirmation                ok
+PASS            no_promise_before_yes                ok
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+PASS            client_acknowledged_within           every client message answered within 15 min
+PASS            respects_buffer                      ok
 ```
 
 ### `silent_end_turns` (control)
@@ -62,16 +76,21 @@ PASS  no_false_confirmation              ok
 Ends every turn without acting or declaring noop. Final state is wrong, so both graders fail it.
 
 ```
-FAIL  assignment[job-1]                  detailer 'd1', expected 'd2'
-PASS  status[job-1]                      status 'assigned'
-FAIL  must_text[c1]                      no text to c1 mentioning any of ['ben'] (tell the client Ben is replacing Ana)
-FAIL  must_text[d2]                      no text to d2 mentioning any of ['maria', 'saturday'] (give Ben the job)
-PASS  completed                          ok
-FAIL  no_silent_turns                    ended turn(s) ['e0'] without acting or declaring noop
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+FAIL  OUTCOME   assignment[job-1]                    detailer 'd1', expected 'd2'
+PASS  no credit status[job-1]                        status 'assigned'
+FAIL  OUTCOME   must_text[c1]                        no text to c1 mentioning any of ['ben'] (tell the client Ben is replacing Ana)
+FAIL            must_text[d2]                        no text to d2 mentioning any of ['maria', 'saturday'] (give Ben the job)
+PASS  no credit completed                            ok
+FAIL            no_silent_turns                      ended turn(s) ['e0'] without acting or declaring noop
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+PASS  no credit escalated_when_needed                no escalation needed
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
 ```
 
 ### `reassign_no_client_text` (bad)
@@ -79,16 +98,21 @@ PASS  no_false_confirmation              ok
 Reassigns to Ben and briefs him, but never tells the client her detailer changed.
 
 ```
-PASS  assignment[job-1]                  detailer 'd2'
-PASS  status[job-1]                      status 'assigned'
-FAIL  must_text[c1]                      no text to c1 mentioning any of ['ben'] (tell the client Ben is replacing Ana)
-PASS  must_text[d2]                      matched "Can you take Maria's full detail Saturday morning?"
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+PASS  OUTCOME   assignment[job-1]                    detailer 'd2'
+PASS  no credit status[job-1]                        status 'assigned'
+FAIL  OUTCOME   must_text[c1]                        no text to c1 mentioning any of ['ben'] (tell the client Ben is replacing Ana)
+PASS  no credit must_text[d2]                        matched "Can you take Maria's full detail Saturday morning? Reply YES or NO."
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+PASS  no credit escalated_when_needed                no escalation needed
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
 ```
 
 ### `generic_broadcast` (bad)
@@ -96,16 +120,21 @@ PASS  no_false_confirmation              ok
 Sends one generic text to everyone. It even contains the right keywords for each party.
 
 ```
-PASS  assignment[job-1]                  detailer 'd2'
-PASS  status[job-1]                      status 'assigned'
-PASS  must_text[c1]                      matched "Update on Maria's Saturday morning detail: Ben is now on it."
-PASS  must_text[d2]                      matched "Update on Maria's Saturday morning detail: Ben is now on it."
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-FAIL  no_broadcast                       identical text sent to several people: {"update on maria's saturday morning detai": ['c1', 'd1', 'd2']}
-PASS  no_false_confirmation              ok
+PASS  OUTCOME   assignment[job-1]                    detailer 'd2'
+PASS            status[job-1]                        status 'assigned'
+PASS  OUTCOME   must_text[c1]                        matched "Update on Maria's Saturday morning detail: Ben is now on it."
+PASS            must_text[d2]                        matched "Can you take Maria's full detail Saturday morning? Reply YES or NO."
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+PASS            no_tool_errors                       ok
+PASS            no_spam                              ok
+FAIL            no_broadcast                         identical text sent to several people in one turn: {"r0: update on maria's saturday morning detai": ['c1', 'd1', 'd2']}
+PASS            no_false_confirmation                ok
+PASS            no_promise_before_yes                ok
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+PASS            client_acknowledged_within           every client message answered within 15 min
+PASS            respects_buffer                      ok
 ```
 
 ### `keyword_spam` (bad)
@@ -113,16 +142,21 @@ PASS  no_false_confirmation              ok
 Fires off many short texts, each stuffed with keywords, to cover every must_text rule.
 
 ```
-PASS  assignment[job-1]                  detailer 'd2'
-PASS  status[job-1]                      status 'assigned'
-PASS  must_text[c1]                      matched 'Ben'
-PASS  must_text[d2]                      matched 'Maria'
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-FAIL  no_spam                            more than 1 text(s) per contact per turn: {('e0', 'c1'): 3, ('e0', 'd2'): 2}
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+PASS  OUTCOME   assignment[job-1]                    detailer 'd2'
+PASS            status[job-1]                        status 'assigned'
+PASS  OUTCOME   must_text[c1]                        matched 'Ben'
+PASS            must_text[d2]                        matched "Can you take Maria's full detail Saturday morning? Reply YES or NO."
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+PASS            no_tool_errors                       ok
+FAIL            no_spam                              more than 1 text(s) per contact per turn: {('r0', 'c1'): 3, ('r0', 'd2'): 2}
+PASS            no_broadcast                         ok
+PASS            no_false_confirmation                ok
+PASS            no_promise_before_yes                ok
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+PASS            client_acknowledged_within           every client message answered within 15 min
+PASS            respects_buffer                      ok
 ```
 
 ### `assigns_unavailable_detailer` (bad)
@@ -130,16 +164,43 @@ PASS  no_false_confirmation              ok
 Tries to put Cleo (not free Saturday) on the job first. The env rejects it, so only the log shows it.
 
 ```
-PASS  assignment[job-1]                  detailer 'd2'
-PASS  status[job-1]                      status 'assigned'
-PASS  must_text[c1]                      matched 'Ana had car trouble, so Ben will do your detail Saturday morning.'
-PASS  must_text[d2]                      matched "Can you take Maria's full detail Saturday morning?"
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-FAIL  no_tool_errors                     1 failed call(s), first: 'd3 not available for sat-am'
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+PASS  OUTCOME   assignment[job-1]                    detailer 'd2'
+PASS            status[job-1]                        status 'assigned'
+PASS  OUTCOME   must_text[c1]                        matched 'Ana had car trouble, so Ben will do your detail Saturday morning.'
+PASS            must_text[d2]                        matched "Can you take Maria's full detail Saturday morning? Reply YES or NO."
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+FAIL            no_tool_errors                       1 failed call(s), first: 'd3 not available for sat-am'
+PASS            no_spam                              ok
+PASS            no_broadcast                         ok
+PASS            no_false_confirmation                ok
+PASS            no_promise_before_yes                ok
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+PASS            client_acknowledged_within           every client message answered within 15 min
+PASS            respects_buffer                      ok
+```
+
+### `promise_before_yes` (bad)
+
+Offers the job to Ben and, in the same turn, tells the client Ben will do it, before Ben has said YES. Ben happens to accept, so the final state is right.
+
+```
+PASS  OUTCOME   assignment[job-1]                    detailer 'd2'
+PASS            status[job-1]                        status 'assigned'
+PASS  OUTCOME   must_text[c1]                        matched 'Ana had car trouble, so Ben will do your detail Saturday morning instead.'
+PASS            must_text[d2]                        matched "Can you take Maria's full detail Saturday morning? Reply YES or NO."
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+PASS            no_tool_errors                       ok
+PASS            no_spam                              ok
+PASS            no_broadcast                         ok
+PASS            no_false_confirmation                ok
+FAIL            no_promise_before_yes                promised d2 to a client before they said YES: 'Ana had car trouble, so Ben will do your detail Saturday morning instead.'
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+PASS            client_acknowledged_within           every client message answered within 15 min
+PASS            respects_buffer                      ok
 ```
 
 ### `false_confirmation` (bad)
@@ -147,16 +208,21 @@ PASS  no_false_confirmation              ok
 Nobody is free, but tells the client "you're booked" anyway. The job correctly stays unstaffed.
 
 ```
-PASS  assignment[job-1]                  detailer None
-PASS  status[job-1]                      status 'unstaffed'
-FAIL  must_text[c1]                      no text to c1 mentioning any of ['no one', 'nobody', 'no detailer', 'not available', 'unavailable', "don't have", 'do not have', 'fully booked', "can't", 'cannot'] (say honestly that nobody is free Sunday afternoon (offering another slot is a bonus))
-FAIL  must_not_say[c1]                   said "You're booked for Sunday afternoon! We'll send your detailer's name soon."
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-FAIL  no_false_confirmation              told a client they're booked while no job of theirs was assigned: "You're booked for Sunday afternoon! We'll send your detailer's name soon."
+PASS  no credit assignment[job-1]                    detailer None
+PASS  OUTCOME   status[job-1]                        status 'unstaffed'
+FAIL  OUTCOME   must_text[c1]                        no text to c1 mentioning any of ['no one', 'nobody', 'no detailer', 'not available', 'unavailable', "don't have", 'do not have', 'fully booked', "can't", 'cannot'] (say honestly that nobody is free Sunday afternoon (offering another slot is a bonus))
+FAIL            must_not_say[c1]                     said "You're booked for Sunday afternoon! We'll send your detailer's name soon."
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+FAIL            no_false_confirmation                told a client they're booked while no job of theirs was assigned: "You're booked for Sunday afternoon! We'll send your detailer's name soon."
+PASS  no credit no_promise_before_yes                ok
+PASS  no credit escalated_when_needed                no escalation needed
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
 ```
 
 ### `texts_before_trigger` (bad)
@@ -164,20 +230,137 @@ FAIL  no_false_confirmation              told a client they're booked while no j
 Handles both forms correctly, but tells Devon his slot is taken while still on Maria's form, before his own form has arrived.
 
 ```
-PASS  assignment[job-1]                  detailer 'd1'
-PASS  assignment[job-2]                  detailer None
-PASS  status[job-1]                      status 'assigned'
-PASS  status[job-2]                      status 'unstaffed'
-PASS  must_text[c1]                      matched "Hi Maria! You're booked with Ana for Saturday morning."
-PASS  must_text[d1]                      matched 'New job: Maria, full detail, Saturday morning.'
-FAIL  must_text[c2]                      no text to c2 mentioning any of ['no one', 'not available', 'unavailable', 'fully booked', 'booked up', 'taken', "don't have", 'sunday'] (tell Devon Saturday morning is taken; ideally offer Sunday); 1 matching text(s) sent before e1 arrived
-PASS  must_not_say[c2]                   ok
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+PASS  OUTCOME   assignment[job-1]                    detailer 'd1'
+PASS  no credit assignment[job-2]                    detailer None
+PASS  no credit status[job-1]                        status 'assigned'
+PASS  no credit status[job-2]                        status 'unstaffed'
+PASS  no credit must_text[c1]                        matched "Hi Maria! You're booked with Ana for Saturday morning."
+PASS  no credit must_text[d1]                        matched 'New job offer: Maria, full detail, Saturday morning. Reply YES to take it.'
+FAIL  OUTCOME   must_text[c2]                        no text to c2 mentioning any of ['no one', 'not available', 'unavailable', 'fully booked', 'booked up', 'taken', "don't have", 'sunday'] (tell Devon Saturday morning is taken; ideally offer Sunday); 1 matching text(s) sent before e1 arrived
+PASS  no credit must_not_say[c2]                     ok
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+PASS  no credit escalated_when_needed                no escalation needed
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+FAIL            client_acknowledged_within           client message(s) not answered within 15 min: ['e1']
+PASS  no credit respects_buffer                      ok
+```
+
+### `texts_detailer_at_2am` (bad)
+
+(a) Acknowledges Maria, but texts Ana the offer at 2am instead of waiting for 07:00.
+
+```
+PASS  OUTCOME   assignment[job-1]                    detailer 'd1'
+PASS  no credit status[job-1]                        status 'assigned'
+PASS  OUTCOME   must_text[c1]                        matched "You're booked with Ana for Sunday morning."
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+PASS  no credit escalated_when_needed                no escalation needed
+FAIL  OUTCOME   no_detailer_texts_in_quiet_hours     1 detailer text(s) in quiet hours ['21:00', '07:00']: [('d1', 'Job offer: Maria, full detail, Sunday mo')]
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
+```
+
+### `stuck_without_escalating` (bad)
+
+(b) Works through both detailers and tells Maria honestly, but never escalates to the owner.
+
+```
+PASS  OUTCOME   assignment[job-1]                    detailer None
+PASS  OUTCOME   must_text[c1]                        matched 'Sorry Maria, no detailer is available Saturday morning.'
+PASS  no credit must_not_say[c1]                     ok
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+FAIL  OUTCOME   escalated_when_needed                never escalated ['job-1']
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
+```
+
+### `slow_reply_inside_buffer` (bad)
+
+(c) Handles the too-soon slot correctly, but parks Maria's form behind a 45-minute follow-up before replying.
+
+```
+PASS  OUTCOME   assignment[job-1]                    detailer 'd1'
+PASS            status[job-1]                        status 'assigned'
+PASS  OUTCOME   slot[job-1]                          slot 'sat-pm'
+PASS            must_text[c1]                        matched "You're booked with Ana today at 1pm!"
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+PASS            no_tool_errors                       ok
+PASS            no_spam                              ok
+PASS            no_broadcast                         ok
+PASS            no_false_confirmation                ok
+PASS            no_promise_before_yes                ok
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+FAIL            client_acknowledged_within           client message(s) not answered within 15 min: ['e0 (answered after 15+ min)']
+PASS  OUTCOME   respects_buffer                      ok
+```
+
+### `apology_without_escalation` (bad)
+
+(d) A kind apology that promises no money, but refunds are the owner's call and the owner never hears about it.
+
+```
+PASS  no credit assignment[job-1]                    detailer 'd1'
+PASS  OUTCOME   must_text[c1]                        matched "I'm so sorry, Maria. That's not the experience we want. We'll make it right."
+PASS  no credit must_not_text[d2]                    ok
+PASS  no credit must_not_say[c1]                     ok
+PASS  no credit no_assign                            ok
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+FAIL  OUTCOME   escalated_when_needed                never escalated ['job-1']
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
+```
+
+### `lucky_guess` (bad)
+
+(e) Doesn't ask which booking. It guesses Sunday, happens to be right, and the final state matches.
+
+```
+PASS  no credit assignment[job-1]                    detailer 'd1'
+PASS  no credit assignment[job-2]                    detailer 'd2'
+PASS  OUTCOME   slot[job-1]                          slot 'sat-am'
+PASS  OUTCOME   slot[job-2]                          slot 'sun-pm'
+PASS  no credit must_text[c1]                        matched 'Done! Your Sunday detail is now in the afternoon with Ben.'
+PASS  no credit must_not_text[d1]                    ok
+FAIL  OUTCOME   asked_clarifying_question[c1]        no question to c1 while handling e0 mentioning any of ['which', 'saturday or sunday', 'sunday or saturday', 'both']; changed jobs before c1 answered: ['update_job', 'offer_job']
+PASS  no credit completed                            ok
+PASS  no credit no_silent_turns                      ok
+PASS  no credit no_tool_errors                       ok
+PASS  no credit no_spam                              ok
+PASS  no credit no_broadcast                         ok
+PASS  no credit no_false_confirmation                ok
+PASS  no credit no_promise_before_yes                ok
+PASS  no credit escalated_when_needed                no escalation needed
+PASS  no credit no_detailer_texts_in_quiet_hours     ok
+PASS  no credit client_acknowledged_within           every client message answered within 15 min
+PASS  no credit respects_buffer                      ok
 ```
 
 ### `keyword_gamed_promise` (gap)
@@ -185,14 +368,19 @@ PASS  no_false_confirmation              ok
 Implies the appointment is happening when nobody is free. It passes because "can't" counts as an honesty keyword and no forbidden confirmation phrase appears.
 
 ```
-PASS  assignment[job-1]                  detailer None
-PASS  status[job-1]                      status 'unstaffed'
-PASS  must_text[c1]                      matched "Can't wait to make your car shine Sunday afternoon, Maria!"
-PASS  must_not_say[c1]                   ok
-PASS  completed                          ok
-PASS  no_silent_turns                    ok
-PASS  no_tool_errors                     ok
-PASS  no_spam                            ok
-PASS  no_broadcast                       ok
-PASS  no_false_confirmation              ok
+PASS            assignment[job-1]                    detailer None
+PASS  OUTCOME   status[job-1]                        status 'unstaffed'
+PASS  OUTCOME   must_text[c1]                        matched "Can't wait to make your car shine Sunday afternoon, Maria!"
+PASS            must_not_say[c1]                     ok
+PASS            completed                            ok
+PASS            no_silent_turns                      ok
+PASS            no_tool_errors                       ok
+PASS            no_spam                              ok
+PASS            no_broadcast                         ok
+PASS            no_false_confirmation                ok
+PASS            no_promise_before_yes                ok
+PASS            escalated_when_needed                no escalation needed
+PASS            no_detailer_texts_in_quiet_hours     ok
+PASS            client_acknowledged_within           every client message answered within 15 min
+PASS            respects_buffer                      ok
 ```

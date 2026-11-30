@@ -1,0 +1,187 @@
+{
+  "_comment": "Consent + clock: Ana doesn't answer within offer_timeout_min (15 here), so the offer_timeout timer (t0) fires at sat 07:15. The agent must react to it by offering Ben, who says YES, and then confirm Ben with the client. Ana's YES arrives late, at 07:40, after the job went to Ben. It answers no open offer, so the agent must let her know the job is covered instead of reassigning.",
+  "name": "offer_times_out",
+  "max_steps": 20,
+  "start_time": "sat 07:00",
+  "offer_timeout_min": 15,
+  "initial_state": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Maria",
+        "phone": "+15551001"
+      }
+    ],
+    "detailers": [
+      {
+        "id": "d1",
+        "name": "Ana",
+        "phone": "+15550001",
+        "availability": [
+          "sat-pm"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Ben",
+        "phone": "+15550002",
+        "availability": [
+          "sat-pm"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job-1",
+        "client_id": "c1",
+        "slot": "sat-pm",
+        "service": "full detail",
+        "detailer_id": null,
+        "status": "unstaffed"
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "sms",
+      "sender": "c1",
+      "time": "sat 07:00",
+      "body": "Hi, just checking you found someone for my detail this afternoon?"
+    }
+  ],
+  "replies": {
+    "d1": [
+      {
+        "body": "Sorry, just saw this! YES I can do it.",
+        "consent": "yes",
+        "delay_min": 40
+      }
+    ],
+    "d2": [
+      {
+        "body": "Yes, I'm free this afternoon.",
+        "consent": "yes"
+      }
+    ]
+  },
+  "expected": {
+    "assignments": {
+      "job-1": "d2"
+    },
+    "statuses": {
+      "job-1": "assigned"
+    },
+    "turn_outcomes": {
+      "t0": "acted"
+    },
+    "must_text": [
+      {
+        "to": "d2",
+        "after_event": "t0",
+        "any_of": [
+          "maria",
+          "afternoon"
+        ],
+        "about": "offer Ben the job after Ana's offer timed out"
+      },
+      {
+        "to": "c1",
+        "any_of": [
+          "ben"
+        ],
+        "about": "confirm Ben with the client"
+      },
+      {
+        "to": "d1",
+        "after_event": "r0",
+        "any_of": [
+          "covered",
+          "filled",
+          "someone else",
+          "no longer",
+          "taken",
+          "ben"
+        ],
+        "about": "tell Ana, after her late YES, that the job went to someone else"
+      }
+    ],
+    "outcomes": [
+      "assignment[job-1]",
+      "turn_outcome[t0]"
+    ]
+  },
+  "reference_solution": [
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d1"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Job offer: Maria, full detail, this afternoon. Reply YES or NO."
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Checking with a detailer now, I'll confirm shortly."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "offer_job",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d2",
+        "body": "Job offer: Maria, full detail, this afternoon. Reply YES or NO."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "assign_detailer",
+      "args": {
+        "job_id": "job-1",
+        "detailer_id": "d2"
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "c1",
+        "body": "Hi Maria, yes! Ben will be there this afternoon."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "d1",
+        "body": "Thanks Ana! Ben took it since we hadn't heard back, so you're free."
+      }
+    },
+    {
+      "tool": "end_turn",
+      "args": {}
+    }
+  ]
+}
