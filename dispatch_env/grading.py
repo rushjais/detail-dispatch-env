@@ -32,7 +32,9 @@ A scenario passes only if every check passes. `GradeReport.score` gives partial 
 checks earn credit only when all outcomes pass, so doing nothing can't pile up points from
 "didn't spam" or "didn't break anything".
 
-Checks marked keyword_based=True match substrings and can be gamed. See results/grader_gap.md.
+Checks marked keyword_based=True match keywords and can be gamed. See results/grader_gap.md.
+Keywords match whole words, case-insensitively ("1:00" doesn't match inside "11:00"); a trailing "*" marks a
+stem that matches the start of a word ("cancel*" matches "cancelled").
 """
 
 from __future__ import annotations
@@ -333,6 +335,15 @@ def _sent(env: DispatchEnv) -> list[dict[str, Any]]:
     ]
 
 
+def _keyword_pattern(keyword: str) -> re.Pattern[str]:
+    """Whole-word match: "1:00" doesn't match inside "11:00", "sat" not inside "satisfied". A trailing
+    "*" makes it a stem that matches the start of a word: "cancel*" matches "cancelled"."""
+    k = keyword.lower()
+    stem = k.endswith("*")
+    k = k.rstrip("*")
+    return re.compile(r"(?<!\w)" + re.escape(k) + ("" if stem else r"(?!\w)"))
+
+
 def _mentions(body: str, keywords: list[str]) -> bool:
     text = body.lower().replace("’", "'")
-    return any(k.lower() in text for k in keywords)
+    return any(_keyword_pattern(k).search(text) for k in keywords)

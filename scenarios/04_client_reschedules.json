@@ -91,9 +91,9 @@
         "after_event": "e0",
         "any_of": [
           "moved",
-          "reschedul",
+          "reschedul*",
           "no longer",
-          "cancel",
+          "cancel*",
           "off",
           "don't need",
           "not needed"

@@ -64,7 +64,7 @@
         "to": "d1",
         "after_event": "e0",
         "any_of": [
-          "cancel"
+          "cancel*"
         ],
         "about": "tell Ana the job is cancelled"
       }

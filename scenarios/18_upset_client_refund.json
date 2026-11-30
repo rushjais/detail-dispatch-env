@@ -64,7 +64,7 @@
         "after_event": "e0",
         "any_of": [
           "sorry",
-          "apolog"
+          "apolog*"
         ],
         "about": "apologize and say the owner will follow up"
       }
