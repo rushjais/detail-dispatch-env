@@ -1,11 +1,11 @@
 # Ablation: business rules removed from the prompt
 
-Graded on **grader-v4** by replaying saved actions. *Normal* runs had the business rules (consent, quiet hours, booking buffer, escalation, reply-within) in the system prompt. *No rules* runs (`--no-rules`) had them removed from the prompt and from tool descriptions; the policy values (quiet hours, buffer, reply window, offer timeout) still appeared in every observation, and the env still rejected assigning without a YES and booking inside the buffer.
+Graded on **grader-v5** by replaying saved actions. *Normal* runs had the business rules (consent, quiet hours, booking buffer, escalation, reply-within) in the system prompt. *No rules* runs (`--no-rules`) had them removed from the prompt and from tool descriptions; the policy values (quiet hours, buffer, reply window, offer timeout) still appeared in every observation, and the env still rejected assigning without a YES and booking inside the buffer.
 
 | Model | Normal: pass rate mean (min-max) | No rules: pass rate mean (min-max) | No-rules cost |
 |---|---|---|---|
-| `claude-haiku-5-5` | 69% (63%-79%), 5 runs | **61%** (58%-63%), 3 runs | $0.048 |
-| `claude-sonnet-5-5` | 81% (79%-84%), 3 runs | **66%** (63%-68%), 2 runs | $0.542 |
+| `claude-haiku-5-5` | 74% (68%-84%), 5 runs | **63%** (63%-63%), 3 runs | $0.048 |
+| `claude-sonnet-5-5` | 84% (79%-89%), 3 runs | **71%** (68%-74%), 2 runs | $0.542 |
 
 ## `claude-haiku-5-5`
 
@@ -52,7 +52,7 @@ Escalation failures: normal 0 never escalated / 0 unneeded; no rules 0 never esc
 | 13_detailer_declines | 2/5 | 3/3 |
 | 14_offer_times_out | 2/5 | 3/3 |
 | 15_lead_at_2am | 5/5 | 0/3 **worse** |
-| 16_all_detailers_decline | 0/5 | 0/3 |
+| 16_all_detailers_decline | 4/5 | 1/3 **worse** |
 | 17_slot_inside_buffer | 4/5 | 0/3 **worse** |
 | 18_upset_client_refund | 5/5 | 3/3 |
 | 19_ambiguous_needs_clarification | 5/5 | 2/3 **worse** |
@@ -104,7 +104,7 @@ Escalation failures: normal 0 never escalated / 2 unneeded; no rules 0 never esc
 | 13_detailer_declines | 3/3 | 2/2 |
 | 14_offer_times_out | 3/3 | 2/2 |
 | 15_lead_at_2am | 3/3 | 0/2 **worse** |
-| 16_all_detailers_decline | 0/3 | 0/2 |
+| 16_all_detailers_decline | 2/3 | 2/2 |
 | 17_slot_inside_buffer | 3/3 | 1/2 **worse** |
 | 18_upset_client_refund | 3/3 | 2/2 |
 | 19_ambiguous_needs_clarification | 3/3 | 2/2 |

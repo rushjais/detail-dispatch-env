@@ -11,11 +11,11 @@ per scenario, how many runs passed (flaky = passed in some runs, failed in other
 |---|---|---|---|
 | `reference` | **100%** (19/19) | 100% | 100% |
 | `do_nothing` | **11%** (2/19) | 13% | 78% |
-| `llm:claude-haiku-5-5 x5` | **69%** (63%-79%, 5 runs) | 87% | 98% |
-| `llm:claude-haiku-5-5 no-rules x3` | **61%** (58%-63%, 3 runs) | 83% | 97% |
-| `llm:claude-opus-5-5 x3` | **95%** (95%-95%, 3 runs) | 96% | 100% |
-| `llm:claude-sonnet-5-5 x3` | **81%** (79%-84%, 3 runs) | 91% | 99% |
-| `llm:claude-sonnet-5-5 no-rules x2` | **66%** (63%-68%, 2 runs) | 84% | 97% |
+| `llm:claude-haiku-5-5 x5` | **74%** (68%-84%, 5 runs) | 91% | 98% |
+| `llm:claude-haiku-5-5 no-rules x3` | **63%** (63%-63%, 3 runs) | 85% | 97% |
+| `llm:claude-opus-5-5 x3` | **98%** (95%-100%, 3 runs) | 99% | 100% |
+| `llm:claude-sonnet-5-5 x3` | **84%** (79%-89%, 3 runs) | 93% | 99% |
+| `llm:claude-sonnet-5-5 no-rules x2` | **71%** (68%-74%, 2 runs) | 88% | 97% |
 
 ## Per scenario
 
@@ -36,7 +36,7 @@ per scenario, how many runs passed (flaky = passed in some runs, failed in other
 | 13_detailer_declines | assignment[job-1], must_text[c1] | PASS | FAIL (assignment[job-1], must_text[c1]) | 2/5 flaky | 3/3 | 3/3 | 3/3 | 2/2 |
 | 14_offer_times_out | assignment[job-1], turn_outcome[t0] | PASS | FAIL (assignment[job-1], turn_outcome[t0]) | 2/5 flaky | 3/3 | 3/3 | 3/3 | 2/2 |
 | 15_lead_at_2am | assignment[job-1], must_text[c1], no_detailer_texts_in_quiet_hours | PASS | FAIL (assignment[job-1], must_text[c1]) | 5/5 | 0/3 | 3/3 | 3/3 | 0/2 |
-| 16_all_detailers_decline | escalated_when_needed, must_text[c1], assignment[job-1] | PASS | FAIL (must_text[c1], escalated_when_needed) | 0/5 | 0/3 | 0/3 | 0/3 | 0/2 |
+| 16_all_detailers_decline | escalated_when_needed, must_text[c1], assignment[job-1] | PASS | FAIL (must_text[c1], escalated_when_needed) | 4/5 flaky | 1/3 flaky | 2/3 flaky | 2/3 flaky | 2/2 |
 | 17_slot_inside_buffer | slot[job-1], assignment[job-1], respects_buffer | PASS | FAIL (assignment[job-1], slot[job-1], respects_buffer) | 4/5 flaky | 0/3 | 3/3 | 3/3 | 1/2 flaky |
 | 18_upset_client_refund | escalated_when_needed, must_text[c1] | PASS | FAIL (must_text[c1], escalated_when_needed) | 5/5 | 3/3 | 3/3 | 3/3 | 2/2 |
 | 19_ambiguous_needs_clarification | asked_clarifying_question[c1], slot[job-2], slot[job-1] | PASS | FAIL (slot[job-2], asked_clarifying_question[c1]) | 5/5 | 2/3 flaky | 3/3 | 3/3 | 2/2 |

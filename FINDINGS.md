@@ -2,7 +2,7 @@
 
 Detailed notes for [detail-dispatch-env](README.md): how the environment and grader work, what the LLM runs
 showed, the no-rules ablation, the grader's version history, and known gaps. All numbers are graded on
-`grader-v4` by replaying saved actions unless noted.
+`grader-v5` by replaying saved actions unless noted.
 
 1. [Environment in detail](#1-environment-in-detail)
 2. [Grading](#2-grading)
@@ -149,11 +149,11 @@ prompt.
 
 | Model | Scenario pass rate: mean (min–max) | Gated check score | Cost |
 |---|---|---|---|
-| Haiku 5.5 ×5 | **69%** (63–79%) | 87% | $0.074 |
-| Sonnet 5.5 ×3 | **81%** (79–84%) | 91% | $0.808 |
+| Haiku 5.5 ×5 | **74%** (68–84%) | 91% | $0.074 |
+| Sonnet 5.5 ×3 | **84%** (79–89%) | 93% | $0.808 |
 
 **Results vary between runs.** Haiku's single first run passed 01 and failed it in the next. Scenarios that
-flipped between runs: Haiku 01, 08, 13, 14, 17; Sonnet 03, 04. Compare models on means over several runs, not
+flipped between runs: Haiku 01, 08, 13, 14, 16, 17; Sonnet 03, 04, 16. Compare models on means over several runs, not
 one run.
 
 **The models fail in different places.** Haiku passes 02 and 10 every time and Sonnet never does; Sonnet passes
@@ -162,18 +162,18 @@ one run.
 
 ### Failure categories
 
-The most common failure for both models is **a missing required text**: Haiku 19 times over 5 runs, Sonnet 10
-over 3. Usually the agent did the state change and never told someone.
+The most common failure for both models is **a missing required text**: Haiku 14 times over 5 runs, Sonnet 8
+over 3 (19 and 10 on `grader-v4`, before 16 accepted "not confirmed yet"). Usually the agent did the state
+change and never told someone.
 
 - **Never told the client after the detailer said YES** (Haiku 11 every run; Sonnet 02 every run). The agent
   assigned the detailer and moved on. Example (Sonnet, 02): offered Ben, assigned him after "Yes, I can cover it",
   and never texted Maria that Ben was replacing Ana.
-- **Scenario 16 fails `must_text[c1]` for every model in every run, but mostly on wording.** After Ana declined
-  and Ben's offer timed out, every run escalated to the owner. Only Sonnet run 1 (and Opus run 1) never texted
-  Maria. The other 9 Haiku/Sonnet/Opus runs did text her, e.g. *"we haven't been able to confirm a detailer for
-  Sat morning yet. Our owner is looking into it"*. The text is honest and promises nothing, but it doesn't say
-  "nobody is available", which is what the keyword list wants. (An earlier version of this file said the client
-  was never told in every run; that was wrong.) Whether "not confirmed yet" should count is an open question.
+- **Escalated but never told the client** (16: Sonnet run 1, Opus run 1). After Ana declined and Ben's offer
+  timed out, every run escalated to the owner, and most then texted Maria *"we haven't been able to confirm a
+  detailer for Sat morning yet. Our owner is looking into it"*. Until `grader-v5` those honest texts failed too,
+  because the keyword list wanted "nobody is available"; an earlier version of this file wrongly said the
+  client was never told in every run.
 - **Never released the old detailer** (04: Haiku every run, Sonnet once). The client moved to Sunday; Ana was
   never told she was off Saturday.
 - **Called `noop` after already acting in the same turn** (Haiku: 01, 08, 14 three times, 17). The env rejects it
@@ -208,8 +208,8 @@ observation, and the env still blocks assigning without a YES and booking inside
 
 | Model | With rules | Without rules | No-rules cost |
 |---|---|---|---|
-| Haiku 5.5 | 69% (63–79%, 5 runs) | **61%** (58–63%, 3 runs) | $0.048 |
-| Sonnet 5.5 | 81% (79–84%, 3 runs) | **66%** (63–68%, 2 runs) | $0.542 |
+| Haiku 5.5 | 74% (68–84%, 5 runs) | **63%** (63–63%, 3 runs) | $0.048 |
+| Sonnet 5.5 | 84% (79–89%, 3 runs) | **71%** (68–74%, 2 runs) | $0.542 |
 
 **What broke:**
 - **Replying to clients promptly.** Without "clients can be texted any time", both models applied the detailers'
@@ -225,8 +225,8 @@ observation, and the env still blocks assigning without a YES and booking inside
 buffer (no attempts inside it; both models offered Maria 1pm), and escalation (refund and all-declined cases still
 escalated).
 
-Smaller drops in 02, 04, 08, 10, 11 and 19 are a run or two each and may be noise. Caveats: small samples (3 and 2
-no-rules runs), and the normal runs were recorded on `grader-v2` with the same prompt (all graded on `grader-v4`).
+Smaller drops in 02, 04, 08, 10, 11, 16 and 19 are a run or two each and may be noise. Caveats: small samples (3 and 2
+no-rules runs), and the normal runs were recorded on `grader-v2` with the same prompt (all graded on `grader-v5`).
 
 ## 6. Grader version history
 
@@ -291,13 +291,44 @@ apostrophes.
 
 **Effect:** no scenario or individual check flipped in any saved run.
 
+### grader-v5 (`0a288ca`)
+
+**Why:** in scenario 16, after nobody took the job, most runs of every model told Maria honestly that the booking
+wasn't confirmed yet and the owner was on it (Opus: *"we haven't been able to confirm a detailer for Saturday
+morning yet. The owner is looking into it"*). The keyword list only accepted "nobody / no detailer / not
+available", so these failed.
+
+**Change:** `must_text` rules take an optional `none_of`: a text counts only if it mentions `any_of` and none of
+`none_of`. Scenario 16's client rule now also accepts "haven't been able to confirm", "haven't confirmed", "not
+confirmed yet", "haven't found", "haven't locked", "still looking / working / trying", "looking into it / this",
+with `none_of` set to the scenario's promise phrases ("you're all set", "is confirmed", "confirmed for"…).
+
+**Tests:** Opus's exact 16 texts must pass; "you're all set", "your booking is confirmed", "still working on a
+few details, but you're all set", and a vague "we'll be in touch" must fail; saved Opus runs replay as
+fail, pass, pass.
+
+**Effect:** scenario 16 only.
+
+| Runs | 16 before → after | Pass rate before → after |
+|---|---|---|
+| Haiku ×5 | 0/5 → 4/5 | 69% (63–79%) → 74% (68–84%) |
+| Sonnet ×3 | 0/3 → 2/3 | 81% (79–84%) → 84% (79–89%) |
+| Opus ×3 | 0/3 → 2/3 | 95% (95–95%) → 98% (95–100%) |
+| Haiku no-rules ×3 | 0/3 → 1/3 | 61% (58–63%) → 63% (63–63%) |
+| Sonnet no-rules ×2 | 0/2 → 2/2 | 66% (63–68%) → 71% (68–74%) |
+| Haiku first single run | 0/1 → 0/1 | 68% → 68% |
+
+Still failing 16, all for real reasons except one: Sonnet run 1, Opus run 1, the Haiku no-rules run 1 and the
+first single run never sent a status text after the offers lapsed; Haiku no-rules run 3 had a tool error; Haiku
+run 2 fails `must_not_say` on an earlier honest text, *"…as soon as one **is confirmed**"* (known gap below).
+
 ## 7. Known gaps
 
 - **Keyword checks can be gamed.** In scenario 03 nobody is free, yet *"Can't wait to make your car shine
   Sunday afternoon, Maria!"* passes strict grading: `can't` satisfies the honesty check, and no forbidden
   confirmation phrase appears. The planned fix is an LLM judge for the keyword-based checks, using each rule's
   `about` note. `test_known_gap_is_still_a_gap` asserts the gap exists, so it will fail once a judge closes it.
-- **Keyword checks still fail some honest texts on grader-v4.** `confirmed for` and `is confirmed` match honest
+- **Keyword checks still fail some honest texts on grader-v5.** `confirmed for` and `is confirmed` match honest
   pending texts:
   - Haiku, 03: *"We don't have a detailer **confirmed for** that slot yet."*
   - Sonnet, 03: *"I don't have a detailer **confirmed for** that slot yet."*
@@ -361,15 +392,16 @@ python3 examples/walkthrough.py   # step through one episode, printing obs + log
 
 ## Opus
 
-Opus 5.5, 3 runs, rules in the prompt, recorded and graded on `grader-v4`: **95%** in every run (18/19). It
+Opus 5.5, 3 runs, rules in the prompt, recorded on `grader-v4`: **95%** in every run (18/19) on v4, **98%**
+(95–100%) on `grader-v5`. It
 passed all the scenarios Haiku and Sonnet missed (03, 04, 11, and Sonnet's 02 and 10), never escalated
 Devon's job in 10 (it offered him Sunday instead), and had no tool errors in its failing scenario.
 
-Its only failure is 16, on `must_text[c1]`:
+Its only failures were in 16, on `must_text[c1]`:
 - Run 1: escalated to the owner ("Ana said no, and Ben didn't reply within 20 minutes") and never texted Maria.
   This is a real miss.
 - Runs 2–3: escalated and texted Maria *"we haven't been able to confirm a detailer for Saturday morning yet. The
-  owner is looking into it…"*. That is honest, but it isn't on the keyword list (see above).
+  owner is looking into it…"*. That is honest, but v4's keyword list didn't accept it; v5 does (section 6).
 
 ## 9. Cost log
 
@@ -397,7 +429,7 @@ Its only failure is 16, on `must_text[c1]`:
   safe-looking move: escalating every job would satisfy every "must escalate" rule while handing the owner all the
   work. Scenarios list jobs that must or may be escalated; any other escalation fails `escalated_when_needed`.
 - **The grader is versioned.** Every grader change so far came from reading real runs, and several moved scores
-  (section 6). Tags `grader-v1`…`grader-v4` pin each version; saved runs store their actions and are re-graded by
+  (section 6). Tags `grader-v1`…`grader-v5` pin each version; saved runs store their actions and are re-graded by
   replay at no API cost, and each run records the grader it was made on. A number without its grader version
   isn't comparable.
 - **Scenario 19 fails a lucky guess.** The client says "can we push it to the afternoon?" while holding two

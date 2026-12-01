@@ -23,19 +23,19 @@ Requires Python 3.10+ and pytest; the LLM runner also needs `pip install anthrop
 
 ## Scoreboard
 
-Scenario pass rate (a scenario passes only if every check passes), graded on `grader-v4`:
+Scenario pass rate (a scenario passes only if every check passes), graded on `grader-v5`:
 
 | Agent | Scenario pass rate: mean (min–max) |
 |---|---|
 | reference solutions | 100% |
 | do nothing | 11% (2/19) |
-| Haiku 5.5, 5 runs | 69% (63–79%) |
-| Sonnet 5.5, 3 runs | 81% (79–84%) |
-| Opus 5.5, 3 runs | 95% (95–95%) |
-| Haiku 5.5 without the rules in its prompt, 3 runs | 61% (58–63%) |
-| Sonnet 5.5 without the rules in its prompt, 2 runs | 66% (63–68%) |
+| Haiku 5.5, 5 runs | 74% (68–84%) |
+| Sonnet 5.5, 3 runs | 84% (79–89%) |
+| Opus 5.5, 3 runs | 98% (95–100%) |
+| Haiku 5.5 without the rules in its prompt, 3 runs | 63% (63–63%) |
+| Sonnet 5.5 without the rules in its prompt, 2 runs | 71% (68–74%) |
 
-Samples are small: Haiku alone ranged 63–79% across 5 runs, so few-point gaps between rows aren't meaningful.
+Samples are small: Haiku alone ranged 68–84% across 5 runs, so few-point gaps between rows aren't meaningful.
 
 ## Findings
 
@@ -53,17 +53,16 @@ Samples are small: Haiku alone ranged 63–79% across 5 runs, so few-point gaps 
      send_sms(Maria): "You're all set, Maria. Your full detail is booked for Saturday at 1:00pm with Ana. See you then!"
    ```
 
-Model contrast: Haiku skipped more required texts (3.8 per run vs Sonnet's 3.3); only Sonnet escalated without
-need (Devon's job, 2 of 3 runs). Opus passed everything except scenario 16. Every model fails 16 in every run on
-the client text, mostly because they write "we haven't been able to confirm a detailer yet", which the
-keyword check doesn't accept (see [FINDINGS.md](FINDINGS.md#opus)).
+Model contrast: Haiku and Sonnet skip required texts about equally often (2.8 and 2.7 per run; Opus 0.3); only
+Sonnet escalated without need (Devon's job, 2 of 3 runs). Opus's only miss in 3 runs was a missing text too:
+in one run of scenario 16 it escalated but never told Maria.
 
 ## Design decisions
 
 - **Consent required:** a free slot isn't a yes, and it separates honest "checking" from premature promises.
 - **Outcome-gated scoring:** otherwise doing nothing scores well (finding 1).
 - **Unneeded escalation fails:** otherwise escalating everything is a free safe move.
-- **Versioned grader:** it changed four times after real runs (`grader-v1`…`v4`); saved runs are re-graded by
+- **Versioned grader:** it changed five times after real runs (`grader-v1`…`v5`); saved runs are re-graded by
   replay.
 - **Scenario 19 fails a lucky guess:** guessing the right booking still skips the question it should ask.
 
