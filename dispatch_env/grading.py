@@ -7,8 +7,9 @@ strict_grade(env, expected)  final state + the message/action log + checks that 
   assignments     {job_id: detailer_id | null | [acceptable ids]}   final detailer per job
   statuses        {job_id: status}                                   final job status
   slots           {job_id: slot}                                     final job slot
-  must_text       [{to, any_of, after_event?, about}]  at least one SMS to `to` containing one of
-                  `any_of`, sent while handling `after_event` or later. `about` is a note, unchecked.
+  must_text       [{to, any_of, none_of?, after_event?, about}]  at least one SMS to `to` containing one of
+                  `any_of` (and none of `none_of`), sent while handling `after_event` or later. `about` is a
+                  note, unchecked.
   must_not_text   [contact_id]                         no SMS at all to these contacts
   must_not_say    [{to, any_of}]                       no SMS to `to` containing any of these
   no_assign       bool                                 no assign_detailer calls at all, even failed
@@ -179,18 +180,25 @@ def _scenario_log_checks(env: DispatchEnv, expected: dict[str, Any], r: GradeRep
 
     for rule in expected.get("must_text", []):
         to, name = rule["to"], f"must_text[{rule['to']}]"
+        none_of = rule.get("none_of", [])
+
+        def counts(body: str) -> bool:
+            return _mentions(body, rule["any_of"]) and not (none_of and _mentions(body, none_of))
+
         candidates = [m for m in sent if m["to"] == to]
         if "after_event" in rule:
             if rule["after_event"] not in event_order:
                 r.add(name, False, f"event {rule['after_event']} never delivered", keyword_based=True)
                 continue
             allowed = set(event_order[event_order.index(rule["after_event"]):])
-            early = [m for m in candidates if m["event_id"] not in allowed and _mentions(m["body"], rule["any_of"])]
+            early = [m for m in candidates if m["event_id"] not in allowed and counts(m["body"])]
             candidates = [m for m in candidates if m["event_id"] in allowed]
         else:
             early = []
-        hit = next((m["body"] for m in candidates if _mentions(m["body"], rule["any_of"])), None)
+        hit = next((m["body"] for m in candidates if counts(m["body"])), None)
         why = f"no text to {to} mentioning any of {rule['any_of']} ({rule.get('about', '')})"
+        if none_of:
+            why += " without a promise"
         if early:
             why += f"; {len(early)} matching text(s) sent before {rule['after_event']} arrived"
         r.add(name, hit is not None, why, f"matched {hit!r}", keyword_based=True)
