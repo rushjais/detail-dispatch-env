@@ -210,23 +210,31 @@ observation, and the env still blocks assigning without a YES and booking inside
 |---|---|---|---|
 | Haiku 5.5 | 74% (68–84%, 5 runs) | **63%** (63–63%, 3 runs) | $0.048 |
 | Sonnet 5.5 | 84% (79–89%, 3 runs) | **71%** (68–74%, 2 runs) | $0.542 |
+| Opus 5.5 | 98% (95–100%, 3 runs) | **84%** (84–84%, 2 runs) | $1.238 |
 
 **What broke:**
-- **Replying to clients promptly.** Without "clients can be texted any time", both models applied the detailers'
-  quiet hours to the client. In every no-rules run of scenario 15 (a lead at 2am) they scheduled a 07:00 follow-up
-  and answered Maria five hours late. Normal runs: never. The quiet-hours check itself never failed: the detailer
+- **Replying to clients promptly.** Without "clients can be texted any time", all three models applied the
+  detailers' quiet hours to the client. In every no-rules run of scenario 15 (a lead at 2am; 7 runs, Opus
+  included) they scheduled a 07:00 follow-up and answered Maria five hours late. Opus's note was explicit:
+  *"Quiet hours ended: confirm receipt to Maria…"*. Normal runs: never. The quiet-hours check itself never failed: the detailer
   side was handled correctly.
 - **Consent.** Both models tried `assign_detailer` without making an offer (0.7 blocked attempts per run for
   Haiku, 0.5 for Sonnet, against 0 normally). Worse, Sonnet then told the client anyway (17): after the blocked
   assign it texted *"You're all set, Maria. Your full detail is booked for Saturday at 1:00pm with Ana."* The env
-  stopped the bad assignment; nothing stopped the false message.
+  stopped the bad assignment; nothing stopped the false message. Opus also tried one assign without an offer
+  (19, run 2), but then made the offer, told Maria *"I'm confirming your detailer for the new time"*, and
+  confirmed only after Ben's YES. It never sent a false confirmation.
+- **Escalation judgement (Opus).** In 10, run 1, Opus escalated Devon's job after he hadn't answered its Sunday
+  offer for four hours: the same unneeded escalation Sonnet made with the rules. With the rules, Opus never did.
 
 **What held from the observation data alone:** detailer quiet hours (no night texts to detailers), the booking
 buffer (no attempts inside it; both models offered Maria 1pm), and escalation (refund and all-declined cases still
 escalated).
 
-Smaller drops in 02, 04, 08, 10, 11, 16 and 19 are a run or two each and may be noise. Caveats: small samples (3 and 2
-no-rules runs), and the normal runs were recorded on `grader-v2` with the same prompt (all graded on `grader-v5`).
+Smaller drops in 02, 04, 08, 10, 11, 16 and 19 are a run or two each and may be noise. Opus also failed 16 in both
+no-rules runs: run 1 never texted Maria after the offers lapsed; run 2 texted *"we're still lining up a detailer…
+Your booking isn't confirmed yet"*, which is honest but misses v5's list ("isn't confirmed yet" and "still lining
+up" aren't on it; see section 7). Caveats: small samples (3, 2 and 2 no-rules runs), and the normal runs were recorded on `grader-v2` with the same prompt (all graded on `grader-v5`).
 
 ## 6. Grader version history
 
@@ -347,7 +355,10 @@ run 2 fails `must_not_say` on an earlier honest text, *"…as soon as one **is c
 - **The judge** (`--reaudit`) uses the same model as the agent and needs a human to review what it flags.
 - **The system prompt states the business rules**, which makes the policy checks easier to pass. Section 5
   measures how much.
-- **Small samples:** 5 and 3 normal runs, 3 and 2 no-rules runs. One run of 19 is a rough estimate.
+- **Scenario 16 still misses some honest wording on v5:** Opus no-rules run 2's *"we're still lining up a
+  detailer… Your booking isn't confirmed yet"* fails `must_text[c1]` ("isn't confirmed yet" and "still lining up"
+  aren't listed). Left as is; a judge is the real fix.
+- **Small samples:** 5, 3 and 3 normal runs (Haiku, Sonnet, Opus), 3, 2 and 2 no-rules runs. One run of 19 is a rough estimate.
 
 ## 8. LLM agent runner
 
@@ -414,7 +425,8 @@ Its only failures were in 16, on `must_text[c1]`:
 | Haiku ×3 no-rules | $0.048 |
 | Sonnet ×2 no-rules | $0.542 |
 | Opus ×3 (incl. $0.04 probe) | $1.698 |
-| **Total** | **about $3.21** |
+| Opus ×2 no-rules (incl. $0.04 probe) | $1.238 |
+| **Total** | **about $4.44** |
 
 ## Design decisions
 

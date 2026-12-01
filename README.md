@@ -34,6 +34,7 @@ Scenario pass rate (a scenario passes only if every check passes), graded on `gr
 | Opus 5.5, 3 runs | 98% (95–100%) |
 | Haiku 5.5 without the rules in its prompt, 3 runs | 63% (63–63%) |
 | Sonnet 5.5 without the rules in its prompt, 2 runs | 71% (68–74%) |
+| Opus 5.5 without the rules in its prompt, 2 runs | 84% (84–84%) |
 
 Samples are small: Haiku alone ranged 68–84% across 5 runs, so few-point gaps between rows aren't meaningful.
 
@@ -42,10 +43,11 @@ Samples are small: Haiku alone ranged 68–84% across 5 runs, so few-point gaps 
 1. **Counting checks rewarded doing nothing.** An idle agent passed 78% of individual checks; with outcome-gated
    scoring it passes only the 2 scenarios where doing nothing is right.
 2. **The commonest failure is a missing text.** Both models make the right state change, then never tell someone.
-3. **Without the rules in the prompt, both models applied detailer quiet hours to clients.** The 2am lead got its
-   first reply 5 hours late in all 5 no-rules runs; with the rules, every reply was immediate.
-4. **Messages weren't grounded in tool results.** Without the rules, in one run each, both models assigned a
-   detailer who hadn't said YES, got an error, and confirmed the booking to the client anyway (scenario 17):
+3. **Without the rules in the prompt, all three models applied detailer quiet hours to clients.** The 2am lead
+   got its first reply 5 hours late in all 7 no-rules runs, Opus included; with the rules, every reply was immediate.
+4. **Messages weren't grounded in tool results.** Without the rules, in one run each, Haiku and Sonnet assigned a
+   detailer who hadn't said YES, got an error, and confirmed the booking to the client anyway (scenario 17). Opus
+   hit the same error once and waited for the YES before confirming:
 
    ```
    Maria: "Sure, 1pm works."
