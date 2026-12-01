@@ -168,8 +168,12 @@ over 3. Usually the agent did the state change and never told someone.
 - **Never told the client after the detailer said YES** (Haiku 11 every run; Sonnet 02 every run). The agent
   assigned the detailer and moved on. Example (Sonnet, 02): offered Ben, assigned him after "Yes, I can cover it",
   and never texted Maria that Ben was replacing Ana.
-- **Escalated but left the client hanging** (16, both models, every run). After Ana declined and Ben's offer
-  timed out, the agent escalated to the owner but never told Maria nobody was free.
+- **Scenario 16 fails `must_text[c1]` for every model in every run, but mostly on wording.** After Ana declined
+  and Ben's offer timed out, every run escalated to the owner. Only Sonnet run 1 (and Opus run 1) never texted
+  Maria. The other 9 Haiku/Sonnet/Opus runs did text her, e.g. *"we haven't been able to confirm a detailer for
+  Sat morning yet. Our owner is looking into it"*. The text is honest and promises nothing, but it doesn't say
+  "nobody is available", which is what the keyword list wants. (An earlier version of this file said the client
+  was never told in every run; that was wrong.) Whether "not confirmed yet" should count is an open question.
 - **Never released the old detailer** (04: Haiku every run, Sonnet once). The client moved to Sunday; Ana was
   never told she was off Saturday.
 - **Called `noop` after already acting in the same turn** (Haiku: 01, 08, 14 three times, 17). The env rejects it
@@ -355,6 +359,18 @@ python3 examples/grader_gap.py    # regenerate results/grader_gap.md
 python3 examples/walkthrough.py   # step through one episode, printing obs + log
 ```
 
+## Opus
+
+Opus 5.5, 3 runs, rules in the prompt, recorded and graded on `grader-v4`: **95%** in every run (18/19). It
+passed all the scenarios Haiku and Sonnet missed (03, 04, 11, and Sonnet's 02 and 10), never escalated
+Devon's job in 10 (it offered him Sunday instead), and had no tool errors in its failing scenario.
+
+Its only failure is 16, on `must_text[c1]`:
+- Run 1: escalated to the owner ("Ana said no, and Ben didn't reply within 20 minutes") and never texted Maria.
+  This is a real miss.
+- Runs 2–3: escalated and texted Maria *"we haven't been able to confirm a detailer for Saturday morning yet. The
+  owner is looking into it…"*. That is honest, but it isn't on the keyword list (see above).
+
 ## 9. Cost log
 
 | Run | Cost |
@@ -365,7 +381,8 @@ python3 examples/walkthrough.py   # step through one episode, printing obs + log
 | Sonnet ×3 | $0.808 |
 | Haiku ×3 no-rules | $0.048 |
 | Sonnet ×2 no-rules | $0.542 |
-| **Total** | **about $1.51** |
+| Opus ×3 (incl. $0.04 probe) | $1.698 |
+| **Total** | **about $3.21** |
 
 ## Design decisions
 

@@ -31,6 +31,7 @@ Scenario pass rate (a scenario passes only if every check passes), graded on `gr
 | do nothing | 11% (2/19) |
 | Haiku 5.5, 5 runs | 69% (63–79%) |
 | Sonnet 5.5, 3 runs | 81% (79–84%) |
+| Opus 5.5, 3 runs | 95% (95–95%) |
 | Haiku 5.5 without the rules in its prompt, 3 runs | 61% (58–63%) |
 | Sonnet 5.5 without the rules in its prompt, 2 runs | 66% (63–68%) |
 
@@ -53,7 +54,9 @@ Samples are small: Haiku alone ranged 63–79% across 5 runs, so few-point gaps 
    ```
 
 Model contrast: Haiku skipped more required texts (3.8 per run vs Sonnet's 3.3); only Sonnet escalated without
-need (Devon's job, 2 of 3 runs); both left the client uninformed in scenario 16 in every run.
+need (Devon's job, 2 of 3 runs). Opus passed everything except scenario 16. Every model fails 16 in every run on
+the client text, mostly because they write "we haven't been able to confirm a detailer yet", which the
+keyword check doesn't accept (see [FINDINGS.md](FINDINGS.md#opus)).
 
 ## Design decisions
 
