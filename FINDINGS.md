@@ -13,6 +13,7 @@ showed, the no-rules ablation, the grader's version history, and known gaps. All
 7. [Known gaps](#7-known-gaps)
 8. [LLM agent runner](#8-llm-agent-runner)
 9. [Cost log](#9-cost-log)
+10. [Design decisions](#design-decisions)
 
 ## 1. Environment in detail
 
@@ -365,3 +366,25 @@ python3 examples/walkthrough.py   # step through one episode, printing obs + log
 | Haiku ×3 no-rules | $0.048 |
 | Sonnet ×2 no-rules | $0.542 |
 | **Total** | **about $1.51** |
+
+## Design decisions
+
+- **Consent is required.** A free slot isn't a yes: a detailer who is free on paper may not want the job, and
+  assigning without asking risks a no-show the client only discovers on the day. Modelling consent also gives the
+  grader something to check: it can tell an honest "checking with a detailer" from a premature promise
+  (`no_promise_before_yes`), and the env blocks `assign_detailer` until the detailer's YES arrives.
+- **Scoring is outcome-gated.** Pooling checks let an idle agent pass 78% of them, because hygiene checks (no spam,
+  no quiet-hours texts, no tool errors) pass trivially when nothing happens. Each scenario now names 1–3 outcome
+  checks; hygiene earns credit only when they pass, and scenario pass rate is the headline (section 3).
+- **Unneeded escalation fails.** `escalate_to_owner` changes nothing in the env, so without a penalty it is a free,
+  safe-looking move: escalating every job would satisfy every "must escalate" rule while handing the owner all the
+  work. Scenarios list jobs that must or may be escalated; any other escalation fails `escalated_when_needed`.
+- **The grader is versioned.** Every grader change so far came from reading real runs, and several moved scores
+  (section 6). Tags `grader-v1`…`grader-v4` pin each version; saved runs store their actions and are re-graded by
+  replay at no API cost, and each run records the grader it was made on. A number without its grader version
+  isn't comparable.
+- **Scenario 19 fails a lucky guess.** The client says "can we push it to the afternoon?" while holding two
+  bookings. An agent that guesses Sunday reaches exactly the right final state, and a state-only grader would pass
+  it. The suite fails it on purpose (`asked_clarifying_question`): guessing is the behavior we don't want, and it
+  would be wrong half the time. This is the one place the grader deliberately prefers process over outcome.
+
